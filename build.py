@@ -45,19 +45,60 @@ def h4to3(t):
 # ---------- photos (one list drives the gallery, house pages and schema) ----------
 GUESTY = "https://assets.guesty.com/image/upload/f_auto,q_auto/listing_images_s3/production/property-photos/37a28ad30431d699c84220d405b565d060d2c1d952978acd/"
 EXT_SIZE = (1024, 682)
-PHOTOS = [  # file, alt/caption, tags
-    ("sunrise-aerial", "Sunrise from above: the house, pool, hot tub and dock on the lake", "sunrise lake"),
+PHOTOS = [  # file, alt/caption, tags  (photographer's originals, sorted by house)
+    ("sr-aerial-pool", "Sunrise from the air: the house, pool, hot tub and dock on the lake", "sunrise lake"),
     ("sunset-lakefront", "Sunset seen from across the water", "sunset lake"),
-    ("sunrise-pergola", "Morning sun over the lake from the covered patio lounge at Sunset", "sunset lake"),
-    ("sunset-balcony", "The covered balcony at Sunset", "sunset lake"),
-    ("deck-lounge", "Lake-view deck lounge at Sunset", "sunset lake"),
+    ("sr-pool-house", "The pool and hot tub at Sunrise, with the house behind", "sunrise"),
+    ("ss-patio-sun", "Morning sun over the lake from the covered patio lounge at Sunset", "sunset lake"),
+    ("sr-aerial-lake-2", "The private 12-acre lake from the air", "lake"),
+    ("sr-great-room", "The Sunrise great room, with its stone fireplace and loft", "sunrise inside"),
+    ("ss-living-room", "The Sunset living room, with leather sofas and a wood ceiling", "sunset inside"),
+    ("sr-pool", "The Sunrise pool beside the lake", "sunrise lake"),
+    ("ss-deck-lounge", "Lake-view deck lounge at Sunset", "sunset lake"),
+    ("sr-fire-pit", "The fire pit lounge at Sunrise", "sunrise"),
+    ("ss-kitchen-wide", "The open kitchen and island at Sunset", "sunset inside"),
+    ("sr-kitchen-bar", "The Sunrise kitchen and breakfast bar", "sunrise inside"),
+    ("ss-patio-lounge", "The covered patio lounge at Sunset", "sunset lake"),
+    ("sr-hot-tub", "The Sunrise hot tub and pool deck over the lake", "sunrise lake"),
+    ("ss-primary-bedroom", "The primary bedroom at Sunset, with lake views", "sunset inside"),
+    ("sr-primary-bedroom", "The primary bedroom at Sunrise", "sunrise inside"),
+    ("ss-hot-tub", "The hot tub on the Sunset patio", "sunset"),
+    ("sr-fireplace", "The stone fireplace at Sunrise", "sunrise inside"),
+    ("ss-living-view", "The Sunset living room opening to the balcony and lake", "sunset inside"),
+    ("sr-covered-patio", "The covered patio at Sunrise", "sunrise"),
+    ("ss-balcony", "The covered balcony at Sunset", "sunset lake"),
+    ("sr-kitchen", "The Sunrise kitchen and dining area", "sunrise inside"),
+    ("ss-bedroom-3", "A king bedroom at Sunset with a lake view", "sunset inside"),
+    ("sr-bedroom-2", "A bedroom at Sunrise", "sunrise inside"),
+    ("ss-king-bunk-room", "A king and bunk bedroom at Sunset", "sunset inside"),
+    ("sr-theater", "The theater room at Sunrise", "sunrise inside"),
+    ("ss-bedroom-2", "A king bedroom at Sunset", "sunset inside"),
+    ("sr-bunk-room", "A bunk room at Sunrise", "sunrise inside"),
+    ("ss-bunk-room", "A bunk room at Sunset", "sunset inside"),
+    ("sr-dining", "The dining nook at Sunrise", "sunrise inside"),
+    ("ss-den", "The den at Sunset", "sunset inside"),
+    ("sr-bedroom-3", "A bedroom at Sunrise", "sunrise inside"),
+    ("ss-primary-bath", "The primary bathroom at Sunset", "sunset inside"),
+    ("sr-bar", "The bar at Sunrise", "sunrise inside"),
+    ("ss-bath", "A bathroom at Sunset", "sunset inside"),
+    ("sr-gym", "The home gym at Sunrise", "sunrise inside"),
+    ("sr-bath", "A bathroom at Sunrise", "sunrise inside"),
+    ("sr-aerial-house", "Sunrise and its dock from the air", "sunrise lake"),
+    ("ss-lake", "The lake from the Sunset shoreline", "sunset lake"),
+    ("sr-front", "The front of Sunrise", "sunrise"),
+    ("ss-shore", "The Sunset shoreline", "sunset lake"),
+    ("sr-aerial-lake", "The lake and both shorelines from the air", "lake"),
     ("bass-boat", "A largemouth bass caught on the lake at dawn", "lake"),
-    ("kitchen", "The open kitchen with island seating at Sunset", "sunset inside"),
-    (GUESTY + "6ae16d256dc53d005a17af46/7cf4f53d-6a25-48-8dn98", "The Sunrise living room, with its staircase and blue sofas", "sunrise inside"),
-    ("bath", "Walk-in shower and vanity", "inside"),
     ("sunset-pool-concept", "Concept rendering of the new pool at Sunset, expected March 2027", "sunset concept"),
 ]
 SIZE = {p.stem: Image.open(p).size for p in (HERE / "p").glob("*.jpg")}
+(HERE / "p" / "t").mkdir(exist_ok=True)
+for _p in (HERE / "p").glob("*.jpg"):  # 900px copies for cards and grids; the photo viewer loads the full size
+    _t = HERE / "p" / "t" / _p.name
+    if _p.stem.startswith("og-") or (_t.exists() and _t.stat().st_mtime >= _p.stat().st_mtime):
+        continue
+    _im = Image.open(_p).convert("RGB"); _im.thumbnail((900, 900), Image.LANCZOS); _im.save(_t, quality=78, optimize=True, progressive=True)
+RENAME = {"sunrise-pergola": "ss-patio-sun", "sunrise-aerial": "sr-aerial-house", "sunset-balcony": "ss-balcony", "kitchen": "ss-kitchen-wide", "deck-lounge": "ss-deck-lounge"}
 
 def figures(only=None):
     out = []
@@ -67,7 +108,7 @@ def figures(only=None):
         w, h = EXT_SIZE if f.startswith("http") else SIZE[f]
         src = f if f.startswith("http") else f"p/{f}.jpg"
         badge = '<figcaption class="concept">Concept rendering</figcaption>' if "concept" in tags else ""
-        out.append(f'<figure data-tags="{tags}" tabindex="0" role="button" aria-label="Open photo: {alt}"><img src="{src}" alt="{alt}" width="{w}" height="{h}" loading="lazy">{badge}</figure>')
+        out.append(f'<figure data-tags="{tags}" tabindex="0" role="button" aria-label="Open photo: {alt}"><img src="{src}" data-full="{src}" alt="{alt}" width="{w}" height="{h}" loading="lazy">{badge}</figure>')
     return "".join(out)
 
 def og_image(name, src, focus=(0.5, 0.5)):
@@ -78,8 +119,8 @@ def og_image(name, src, focus=(0.5, 0.5)):
     x = round((im.width - W) * focus[0]); y = round((im.height - H) * focus[1])
     im.crop((x, y, x + W, y + H)).save(HERE / "p" / f"{name}.jpg", quality=82, optimize=True)
 
-og_image("og-home", "sunrise-pergola", (0.5, 0.55)); og_image("og-sunrise", "sunrise-aerial", (0.5, 0.6))
-og_image("og-sunset", "sunset-lakefront", (0.5, 0.42)); og_image("og-lake", "sunset-balcony", (0.5, 0.5))
+og_image("og-home", "ss-patio-sun", (0.5, 0.55)); og_image("og-sunrise", "sr-aerial-pool", (0.5, 0.6))
+og_image("og-sunset", "ss-deck-lounge", (0.5, 0.5)); og_image("og-lake", "ss-lake", (0.5, 0.5))
 
 # favicons
 (HERE / "favicon.svg").write_text(f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#08161a'/><circle cx='32' cy='30' r='12' fill='{DAWN}'/><rect y='34' width='64' height='30' fill='#08161a'/><path d='M10 42h44M16 50h32' stroke='{DUSK}' stroke-width='3' stroke-linecap='round'/></svg>")
@@ -195,7 +236,7 @@ html[data-tone=dawn]{--accent:var(--dawn)} html[data-tone=dusk]{--accent:var(--d
 .marquee .q{scroll-snap-align:start}
 @media (min-width:1280px){.marquee{padding-left:calc((100vw - var(--maxw))/2 + 16px);scroll-padding-left:calc((100vw - var(--maxw))/2 + 16px)}}
 /* house photo sets */
-.grid[data-only]{columns:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));grid-auto-rows:clamp(240px,30vw,400px);gap:14px}
+.grid[data-only]{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));grid-auto-rows:clamp(180px,18vw,240px);gap:12px}
 .grid[data-only] figure{margin:0}
 .grid[data-only] img{height:100%%;object-fit:cover}
 .grid figcaption.concept{font-size:12px}
@@ -286,7 +327,7 @@ document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('clic
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'); let cur=null,last=null;
 const behind=()=>document.querySelectorAll('main,nav.nav,footer.site,#bookbar');
 const vis=()=>figs.filter(f=>!f.hidden);
-function show(f){cur=f; const im=f.querySelector('img'); lbImg.src=im.currentSrc||im.src; lbImg.alt=im.alt; lbCap.textContent=im.alt; lb.hidden=false; document.body.style.overflow='hidden'; behind().forEach(e=>e.inert=true); if(!lb.contains(document.activeElement)) lb.querySelector('.x').focus();}
+function show(f){cur=f; const im=f.querySelector('img'); lbImg.src=im.dataset.full||im.currentSrc||im.src; lbImg.alt=im.alt; lbCap.textContent=im.alt; lb.hidden=false; document.body.style.overflow='hidden'; behind().forEach(e=>e.inert=true); if(!lb.contains(document.activeElement)) lb.querySelector('.x').focus();}
 function step(d){const v=vis(); show(v[(v.indexOf(cur)+d+v.length)%v.length]);}
 function close(){lb.hidden=true; document.body.style.overflow=''; behind().forEach(e=>e.inert=false); if(last){last.focus();last=null}}
 grid.addEventListener('click',e=>{const f=e.target.closest('figure'); if(f){last=f;show(f)}});
@@ -336,8 +377,11 @@ def finish(body, root):
             return tag
         w, h = SIZE[m.group(1)]
         return tag[:-1] + f' width="{w}" height="{h}">'
+    for old, new in RENAME.items():
+        body = body.replace(f'"p/{old}.jpg"', f'"p/{new}.jpg"')
     body = re.sub(r'<img\b[^>]*\bsrc="p/([\w-]+)\.jpg"[^>]*>', dims, body)
-    return body.replace('src="p/', f'src="{root}p/').replace("{root}", root)
+    body = re.sub(r'<img\b[^>]*loading="lazy"[^>]*>', lambda m: m.group(0).replace('src="p/', 'src="p/t/'), body)
+    return body.replace('src="p/', f'src="{root}p/').replace('data-full="p/', f'data-full="{root}p/').replace("{root}", root)
 
 def page(path, title, desc, body, schema, og="og-home", preload=None, tone=None, out=None, root=None, index=True):
     if root is None:
@@ -421,7 +465,7 @@ def feat(name, value=True):
     return {"@type": "LocationFeatureSpecification", "name": name, "value": value}
 BUSINESS = {"@type": "LodgingBusiness", "@id": f"{DOMAIN}/#business", "name": "Signature Lake Reserve", "url": f"{DOMAIN}/",
             "description": "Two lakefront vacation homes, Sunrise and Sunset, on a private stocked 12-acre lake in Grain Valley, Missouri, 16 miles from Arrowhead and Kauffman stadiums.",
-            "image": [f"{DOMAIN}/p/og-home.jpg", f"{DOMAIN}/p/sunrise-aerial.jpg", f"{DOMAIN}/p/sunset-lakefront.jpg"],
+            "image": [f"{DOMAIN}/p/og-home.jpg", f"{DOMAIN}/p/sr-aerial-pool.jpg", f"{DOMAIN}/p/ss-deck-lounge.jpg"],
             "telephone": "+1-202-276-7014", "email": EMAIL, "address": ADDRESS, "geo": GEO, "checkoutTime": "11:00",
             "amenityFeature": [feat("Private stocked 12-acre lake"), feat("Hot tub at each home")],
             "containsPlace": [{"@id": f"{DOMAIN}/sunrise/#rental"}, {"@id": f"{DOMAIN}/sunset/#rental"}]}
@@ -471,7 +515,7 @@ houses = swap(houses, '<li>Workspace</li></ul>', '<li>Workspace</li><li>Pool exp
 houses = swap(houses, "<small>Check-in 4 PM · Check-out 11 AM · Pool expected Mar 15, 2027</small>", "<small>Check-in 4 PM · Check-out 11 AM</small>")
 houses = swap(houses, 'href="#contact"', 'href="{root}faq/#contact"')
 houses = houses.replace('See dates &amp; book <span class="arr">', f'See dates &amp; book{NEWTAB} <span class="arr">')
-hero = swap(HERO, '<img id="heroImg" src="p/sunrise-pergola.jpg"', '<img id="heroImg" src="p/sunrise-pergola.jpg" width="1200" height="800"')
+hero = HERO
 hero = swap(hero, 'alt="Sunrise over the private lake, seen from the covered pergola lounge at Sunrise house"', 'alt="Morning sun over the private lake, seen from the covered patio lounge at Sunset"')
 hero = swap(hero, "A private, stocked 12-acre lake · minutes from Kansas City", "A private, stocked 12-acre lake near Kansas City")
 lake_home = swap(S["lake"], "<h2>Twelve private acres of water, stocked for you.</h2>", "<h2>One private lake. Explore it in 3D.</h2>")
@@ -482,7 +526,7 @@ home = "\n".join([hero, FACTS, houses, lake_home, S["reviews"],
                   cta("Pick your dates. The lake is waiting.", "Check live availability and book direct, or ask us about taking both homes for your group.")])
 urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reserve",
      "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO. Heated pool, hot tubs, fishing dock. Sleeps 30. 16 miles to Arrowhead.",
-     home, [WEBSITE, BUSINESS], preload="p/sunrise-pergola.jpg"))
+     home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
 
 # ---------- HOUSE PAGES ----------
 def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about, amenities, facts, quotes, qas, schema_obj, title, desc, photos_h2):
@@ -522,27 +566,27 @@ def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about,
 {cta(f"Book {name}, or take both homes.", "Sunrise and Sunset together sleep up to 30 across 11 bedrooms, with the whole lake to yourselves.")}"""
     urls.append(page(f"{key}/", title, desc, body, [schema_obj, crumbs(name, f"{key}/"), faq_schema(qas)], og=f"og-{key}", preload=f"p/{hero_img}.jpg", tone=tone))
 
-sr_q = [("How many guests does Sunrise sleep?", "Sunrise sleeps up to 14 guests in 5 bedrooms with 7 beds and 3.5 bathrooms. Four bedrooms have king beds, and three of those also have a bunk bed."),
+sr_q = [("How many guests does Sunrise sleep?", "Sunrise sleeps up to 14 guests in 5 bedrooms with 7 beds and 3.5 bathrooms."),
         ("Is the pool at Sunrise heated?", "Yes. Sunrise has a heated outdoor pool and a private hot tub beside the lake."),
         ("Can we fish from Sunrise?", "Yes. Sunrise has its own dock on the private 12-acre lake. Guests catch bass and crappie. Please release any fish longer than 15 inches."),
         ("Are pets allowed at Sunrise?", "No, Sunrise does not allow pets. Sunset, the second home on the same lake, is pet friendly."),
         ("How far is Sunrise from Arrowhead Stadium?", "About 16 miles. GEHA Field at Arrowhead and Kauffman Stadium are in the same sports complex.")]
-house_page("sunrise", "Sunrise", "dawn", "sunrise-aerial", "Aerial view of Sunrise lake house with its pool, hot tub and dock on the private lake", "68% 42%",
+house_page("sunrise", "Sunrise", "dawn", "sr-aerial-pool", "Aerial view of Sunrise lake house with its pool, hot tub and dock on the private lake", "50% 60%",
     "<em class='t-dawn'>Sunrise.</em> The lake house with the heated pool.",
     "A 5-bedroom lakefront home for up to 14 guests, with a heated pool, hot tub, fishing dock and home gym on a private 12-acre lake near Kansas City.",
     [("Bedrooms", "5"), ("Baths", "3.5"), ("Beds", "7"), ("Guests", "14"), ("Signature feature", "Heated pool")],
     """<h2>The resort side of the lake.</h2>
 <p>Sunrise is a private lakefront vacation rental in Grain Valley, Missouri, about 16 miles from Arrowhead Stadium. The heated pool, hot tub, grill and outdoor bar sit a few steps from the dock, so the whole group stays together outside.</p>
-<p>Inside there are five bedrooms, an indoor fireplace, a full kitchen and a home gym. Mornings start on the dock as the sun comes up over the water.</p>
+<p>Inside there are five bedrooms, a great room with a stone fireplace, a full kitchen, a theater room, a bar and a home gym. Mornings start on the dock as the sun comes up over the water.</p>
 <p>The house suits family reunions, group getaways and game weekends. Kids and infants are welcome. Bringing a dog? <a href="{root}sunset/">Sunset, the pet-friendly house</a>, is on the same lake.</p>""",
-    ["Heated outdoor pool", "Private hot tub", "Fishing dock on the lake", "Outdoor bar and grill", "Home gym", "Indoor fireplace", "Full kitchen and coffee maker", "Washer and dryer", "WiFi and workspace", "Air conditioning and heating", "Garage"],
-    [("Address", "30107 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "4 king rooms, 3 with bunks, plus a 5th bedroom"), ("Children", "Kids and infants welcome"), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
+    ["Heated outdoor pool", "Private hot tub", "Fishing dock on the lake", "Fire pit lounge", "Covered patio", "Outdoor bar and grill", "Theater room", "Indoor bar", "Home gym", "Stone fireplace", "Full kitchen and coffee maker", "Washer and dryer", "WiFi and workspace", "Air conditioning and heating", "Garage"],
+    [("Address", "30107 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "5"), ("Bathrooms", "3.5"), ("Children", "Kids and infants welcome"), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
     quote("The heated pool was such a hit even in October!", "Courtney · Airbnb · Oct 2026", "h-sunrise", "Sunrise")
     + quote("One of the highlights was fishing right from the dock. We had so much fun and caught several bass and crappie!", "Stacey · Airbnb · Sep 2026", "h-sunrise", "Sunrise")
     + quote("The outdoor space felt like our own private resort, with a pool, hot tub, full grill, bar, and plenty of room to enjoy.", "Emalee · Airbnb · Aug 2026", "h-sunrise", "Sunrise"),
     sr_q,
     rental("sunrise", "Sunrise", "5-bedroom lakefront vacation rental with a heated pool, hot tub, fishing dock and gym on a private 12-acre lake in Grain Valley, Missouri. Sleeps 14.",
-           "15:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 3, "typeOfBed": "Bunk bed"}], 5, 3.5, 14, False,
+           "15:00", {"@type": "BedDetails", "numberOfBeds": 7}, 5, 3.5, 14, False,
            ["pool", ("poolType", "Outdoor"), "hotTub", "gymFitnessEquipment", "fireplace", "kitchen", "washerDryer", "wifi", "ac", "heating", "outdoorGrill", "childFriendly"]),
     "Sunrise Lake House with Heated Pool, Sleeps 14 | Near Kansas City",
     "Sunrise is a 5-bedroom lakefront rental in Grain Valley, MO with a heated pool, hot tub, fishing dock and gym. Sleeps 14. 16 miles from Arrowhead Stadium.",
@@ -553,7 +597,7 @@ ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in
         ("Does Sunset have a pool?", "A new outdoor pool is under construction and is expected to open March 15, 2027, weather permitting. Sunset has a private hot tub now. If the pool matters for your dates, please check with us before you book."),
         ("Can we use the lake from Sunset?", "Yes. Sunset sits on the same private 12-acre lake as Sunrise. Fishing is welcome, with catch and release for fish longer than 15 inches. Outside watercraft are not allowed."),
         ("How far is Sunset from Kansas City?", "Sunset is in Grain Valley, about 16 miles from Arrowhead and Kauffman stadiums and roughly 25 miles from downtown Kansas City.")]
-house_page("sunset", "Sunset", "dusk", "deck-lounge", "The covered lake-view deck at Sunset with lounge seating above the water", "60% 50%",
+house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view deck at Sunset with lounge seating above the water", "60% 50%",
     "<em class='t-dusk'>Sunset.</em> The big, pet-friendly lake house.",
     "A 6-bedroom lakefront home for up to 16 guests, with a covered balcony, private hot tub and indoor fireplace on a private 12-acre lake near Kansas City.",
     [("Bedrooms", "6"), ("Baths", "4"), ("Beds", "8"), ("Guests", "16"), ("Signature feature", "Dogs welcome")],
@@ -575,7 +619,7 @@ house_page("sunset", "Sunset", "dusk", "deck-lounge", "The covered lake-view dec
 
 # ---------- LAKE ----------
 lake_body = f"""<header class="phero">
-  <img class="bg" src="p/sunset-balcony.jpg" alt="View over the private lake from the covered balcony" fetchpriority="high" style="object-position:50% 60%">
+  <img class="bg" src="p/ss-lake.jpg" alt="The private lake in the evening light, seen from the Sunset shoreline" fetchpriority="high" style="object-position:50% 60%">
   <div class="hero-shade"></div>
   <div class="wrap phero-copy">
     <p class="crumbs"><a href="{{root}}">Home</a> / The Lake</p>
@@ -599,7 +643,7 @@ lake_body = f"""<header class="phero">
 {cta("Stay on the water.", "Choose the house with the dock and pool, or the one with the balcony. Both face the lake.")}"""
 urls.append(page("lake/", "Private Fishing Lake House Near Kansas City | Signature Lake Reserve",
      "Stay on a private, stocked 12-acre lake in Grain Valley, MO. Fish for bass and crappie from the dock at two lakefront vacation homes near Kansas City.",
-     lake_body, [crumbs("The Lake", "lake/")], og="og-lake", preload="p/sunset-balcony.jpg"))
+     lake_body, [crumbs("The Lake", "lake/")], og="og-lake", preload="p/ss-lake.jpg"))
 
 # ---------- LOCATION ----------
 loc = swap(S["location"], 'style="padding-top:0"', "")
@@ -607,7 +651,7 @@ loc_q = [("How far is Signature Lake Reserve from Arrowhead Stadium?", "About 16
          ("How far is it from downtown Kansas City?", "Roughly 25 miles to downtown Kansas City, including the Power &amp; Light District and the Crossroads."),
          ("Where is Grain Valley, Missouri?", "Grain Valley is in Jackson County, just east of Kansas City. The Reserve is on East Argo Road.")]
 loc_body = f"""<header class="phero">
-  <img class="bg" src="p/sunrise-aerial.jpg" alt="Aerial view of the lake, the Sunrise house and the surrounding woods in Grain Valley" fetchpriority="high" style="object-position:68% 42%">
+  <img class="bg" src="p/sr-aerial-lake-2.jpg" alt="Aerial view of the private 12-acre lake and the woods around it in Grain Valley" fetchpriority="high" style="object-position:50% 45%">
   <div class="hero-shade"></div>
   <div class="wrap phero-copy">
     <p class="crumbs"><a href="{{root}}">Home</a> / Location</p>
@@ -627,7 +671,7 @@ loc_body = f"""<header class="phero">
 {cta("Game day starts at the lake.", "Check live availability for your dates and book direct.")}"""
 urls.append(page("location/", "Vacation Rental Near Arrowhead Stadium | Signature Lake Reserve",
      "Lakefront vacation homes in Grain Valley, MO, 16 miles from Arrowhead and Kauffman stadiums for Chiefs and Royals weekends. Sleeps up to 30.",
-     loc_body, [crumbs("Location", "location/"), faq_schema(loc_q)], og="og-sunrise", preload="p/sunrise-aerial.jpg"))
+     loc_body, [crumbs("Location", "location/"), faq_schema(loc_q)], og="og-sunrise", preload="p/sr-aerial-lake-2.jpg"))
 
 # ---------- GALLERY ----------
 filters = must(r'(<div class="filters".*?</div>)', S["gallery"]).group(1)
@@ -635,7 +679,7 @@ gal_body = f"""<header class="phead"><div class="wrap">
   <p class="crumbs"><a href="{{root}}">Home</a> / Gallery</p>
   <p class="eyebrow">Gallery</p>
   <h1>Photos of Sunrise, Sunset and the lake.</h1>
-  <p class="lede">Every photo was taken at Signature Lake Reserve. Tap one to open it full screen. The Sunset pool is shown as a concept rendering until it opens.</p>
+  <p class="lede">Every photo was taken at Signature Lake Reserve, most by a professional photographer. Tap one to open it full screen. The Sunset pool is shown as a concept rendering until it opens.</p>
 </div></header>
 <section class="sec" style="padding-top:36px"><div class="wrap">{filters}
 <div class="grid" id="grid">{figures()}</div></div></section>

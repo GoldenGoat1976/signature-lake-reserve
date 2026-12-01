@@ -235,7 +235,7 @@ document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('clic
 const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'); let cur=null,last=null;
 const behind=()=>document.querySelectorAll('main,nav.nav,footer.site,#bookbar');
 const vis=()=>figs.filter(f=>!f.hidden);
-function show(f){cur=f; const im=f.querySelector('img'); lbImg.src=im.currentSrc||im.src; lbImg.alt=im.alt; lbCap.textContent=im.alt; lb.hidden=false; document.body.style.overflow='hidden'; behind().forEach(e=>e.inert=true); if(!lb.contains(document.activeElement)) lb.querySelector('.x').focus();}
+function show(f){cur=f; const im=f.querySelector('img'); lbImg.src=im.dataset.full||im.currentSrc||im.src; lbImg.alt=im.alt; lbCap.textContent=im.alt; lb.hidden=false; document.body.style.overflow='hidden'; behind().forEach(e=>e.inert=true); if(!lb.contains(document.activeElement)) lb.querySelector('.x').focus();}
 function step(d){const v=vis(); show(v[(v.indexOf(cur)+d+v.length)%v.length]);}
 function close(){lb.hidden=true; document.body.style.overflow=''; behind().forEach(e=>e.inert=false); if(last){last.focus();last=null}}
 grid.addEventListener('click',e=>{const f=e.target.closest('figure'); if(f){last=f;show(f)}});
