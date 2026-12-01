@@ -396,7 +396,7 @@ def page(path, title, desc, body, schema, og="og-home", preload=None, tone=None,
     <nav class="foot-nav" aria-label="Footer"><a href="{home}">Home</a>{"".join(f'<a href="{root}{h}">{htmllib.escape(t)}</a>' for h, t in NAV)}<a href="{BOOK['sunrise']}" target="_blank" rel="noopener">Book Sunrise{NEWTAB}</a><a href="{BOOK['sunset']}" target="_blank" rel="noopener">Book Sunset{NEWTAB}</a></nav>
     <div class="foot">
       <span>© {datetime.date.today().year} Signature Retreats LLC · Signature Lake Reserve</span>
-      <span>E Argo Rd · Grain Valley, MO 64029 · <a href="tel:{TEL}" style="text-decoration:none">{PHONE}</a></span>
+      <span>30107 &amp; 30301 E Argo Rd · Grain Valley, MO 64029 · <a href="tel:{TEL}" style="text-decoration:none">{PHONE}</a></span>
     </div>
   </div>
 </footer>
@@ -412,7 +412,10 @@ def page(path, title, desc, body, schema, og="og-home", preload=None, tone=None,
     return url
 
 # ---------- structured data ----------
-ADDRESS = {"@type": "PostalAddress", "streetAddress": "E Argo Rd", "addressLocality": "Grain Valley", "addressRegion": "MO", "postalCode": "64029", "addressCountry": "US"}
+STREET = {"sunrise": "30107 E Argo Rd", "sunset": "30301 E Argo Rd"}
+def addr(street):
+    return {"@type": "PostalAddress", "streetAddress": street, "addressLocality": "Grain Valley", "addressRegion": "MO", "postalCode": "64029", "addressCountry": "US"}
+ADDRESS = {"@type": "PostalAddress", "streetAddress": "30107 E Argo Rd", "addressLocality": "Grain Valley", "addressRegion": "MO", "postalCode": "64029", "addressCountry": "US"}
 GEO = {"@type": "GeoCoordinates", "latitude": 39.065, "longitude": -94.226}
 def feat(name, value=True):
     return {"@type": "LocationFeatureSpecification", "name": name, "value": value}
@@ -433,7 +436,7 @@ def rental(key, name, desc, checkin, beds, rooms, baths, guests, pets, feats):
     imgs = [(f if f.startswith("http") else f"{DOMAIN}/p/{f}.jpg") for f, _, tags in PHOTOS if key in tags.split() and "concept" not in tags]
     return {"@type": "VacationRental", "@id": f"{DOMAIN}/{key}/#rental", "additionalType": "House", "identifier": f"slr-{key}",
             "name": f"{name} at Signature Lake Reserve", "url": f"{DOMAIN}/{key}/", "description": desc, "image": imgs,
-            "address": ADDRESS, "geo": GEO, "telephone": "+1-202-276-7014", "checkinTime": checkin, "checkoutTime": "11:00",
+            "address": addr(STREET[key]), "geo": GEO, "telephone": "+1-202-276-7014", "checkinTime": checkin, "checkoutTime": "11:00",
             "brand": {"@type": "Brand", "name": "Signature Lake Reserve"}, "knowsLanguage": "en-US",
             "containedInPlace": {"@id": f"{DOMAIN}/#business"},
             "containsPlace": {"@type": "Accommodation", "additionalType": "EntirePlace", "numberOfBedrooms": rooms, "numberOfBathroomsTotal": baths,
@@ -533,7 +536,7 @@ house_page("sunrise", "Sunrise", "dawn", "sunrise-aerial", "Aerial view of Sunri
 <p>Inside there are five bedrooms, an indoor fireplace, a full kitchen and a home gym. Mornings start on the dock as the sun comes up over the water.</p>
 <p>The house suits family reunions, group getaways and game weekends. Kids and infants are welcome. Bringing a dog? <a href="{root}sunset/">Sunset, the pet-friendly house</a>, is on the same lake.</p>""",
     ["Heated outdoor pool", "Private hot tub", "Fishing dock on the lake", "Outdoor bar and grill", "Home gym", "Indoor fireplace", "Full kitchen and coffee maker", "Washer and dryer", "WiFi and workspace", "Air conditioning and heating", "Garage"],
-    [("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "4 king rooms, 3 with bunks, plus a 5th bedroom"), ("Children", "Kids and infants welcome"), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
+    [("Address", "30107 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "4 king rooms, 3 with bunks, plus a 5th bedroom"), ("Children", "Kids and infants welcome"), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
     quote("The heated pool was such a hit even in October!", "Courtney · Airbnb · Oct 2026", "h-sunrise", "Sunrise")
     + quote("One of the highlights was fishing right from the dock. We had so much fun and caught several bass and crappie!", "Stacey · Airbnb · Sep 2026", "h-sunrise", "Sunrise")
     + quote("The outdoor space felt like our own private resort, with a pool, hot tub, full grill, bar, and plenty of room to enjoy.", "Emalee · Airbnb · Aug 2026", "h-sunrise", "Sunrise"),
@@ -559,7 +562,7 @@ house_page("sunset", "Sunset", "dusk", "deck-lounge", "The covered lake-view dec
 <p>The house has six bedrooms, four bathrooms, an indoor fireplace, a sound system and a private hot tub. Your dog is welcome too.</p>
 <p>A new outdoor pool is under construction and is expected to open March 15, 2027. Want a pool now? <a href="{root}sunrise/">Sunrise has the heated pool</a>.</p>""",
     ["Covered lake-view balcony", "Covered patio lounge by the hot tub", "Private hot tub", "Pet friendly", "Indoor fireplace", "Sound system", "Full kitchen with dishwasher", "Washer and dryer", "Workspace", "Private stocked lake"],
-    [("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
+    [("Address", "30301 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
     quote("Such a great stay for me and my friends. A beautiful view, everything was so cozy and welcoming, and very pet friendly with dog bowls ready.", "Beverly · Colorado", "h-sunset", "Sunset")
     + quote("Place was very beautiful inside and out!", "Wayne · Nebraska", "h-sunset", "Sunset")
     + quote("Good spot! Family had a great time.", "Damon · Texas", "h-sunset", "Sunset"),
