@@ -2,7 +2,10 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROOT=document.documentElement.dataset.root||'';
 const menu=document.getElementById('menu'), links=document.getElementById('navLinks');
-if(menu&&links){menu.addEventListener('click',()=>{const o=links.classList.toggle('open');menu.setAttribute('aria-expanded',o);menu.textContent=o?'\u00d7':'\u2630';});}
+if(menu&&links){const set=o=>{links.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.setAttribute('aria-label',o?'Close menu':'Menu');menu.textContent=o?'\u00d7':'\u2630'};
+  menu.addEventListener('click',()=>{const o=!links.classList.contains('open');set(o);if(o)links.querySelector('a').focus()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){set(false);menu.focus()}});
+  document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('#nav'))set(false)});}
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(lerp(pa>>16,pb>>16,t)),g=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1)}
 
@@ -10,16 +13,19 @@ function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),1
 const nav=document.getElementById('nav'), bar=document.getElementById('bookbar'), root=document.documentElement;
 const plx=[...document.querySelectorAll('.plx')];
 let heroScroll=0;
+let lastAc='', barBlock=false; const TONE=root.dataset.tone;
 function onScroll(){
   const y=scrollY, h=document.body.scrollHeight-innerHeight;
   const t=clamp(y/Math.max(1,h),0,1);
-  root.style.setProperty('--accent', mixHex('#f2bd77','#ee8262', clamp((t-.15)/.7,0,1)));
+  if(!TONE){const ac=mixHex('#f2bd77','#ee8262', clamp((t-.15)/.7,0,1)); if(ac!==lastAc){lastAc=ac; root.style.setProperty('--accent',ac);}}
   nav.classList.toggle('solid', y>40);
-  if(bar) bar.classList.toggle('show', y>innerHeight*.8 && y < h-200);
+  if(bar) bar.classList.toggle('show', !barBlock && y>innerHeight*.8 && y < h-200);
   heroScroll=clamp(y/innerHeight,0,1);
   if(!reduce) for(const im of plx){const r=im.parentElement.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) continue; const p=(r.top+r.height/2-innerHeight/2)/innerHeight; im.style.setProperty('--py', (-p*40-20).toFixed(1)+'px');}
 }
-addEventListener('scroll',onScroll,{passive:true}); onScroll();
+let ticking=false; addEventListener('scroll',()=>{if(ticking) return; ticking=true; requestAnimationFrame(()=>{ticking=false; onScroll();});},{passive:true}); onScroll();
+if(bar&&'IntersectionObserver' in window){const seen=new Set(); const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)); barBlock=seen.size>0; onScroll();});
+  document.querySelectorAll('.cta,#inq,footer.site,.house-foot,.hero-ctas').forEach(el=>o.observe(el));}
 
 /* reveal (content is visible at rest; only rises when seen) */
 if(!reduce && 'IntersectionObserver' in window){
@@ -31,7 +37,7 @@ if(!reduce && 'IntersectionObserver' in window){
 /* ---------- hero: WebGL water ---------- */
 (function hero(){
   const host=document.getElementById('heroMedia'), img=document.getElementById('heroImg');
-  if(!host||!img) return;
+  if(!host||!img||reduce) return;
   const cv=document.createElement('canvas'); const gl=cv.getContext('webgl',{premultipliedAlpha:false,antialias:false});
   if(!gl) return;
   const vs=`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -40,7 +46,7 @@ if(!reduce && 'IntersectionObserver' in window){
   void main(){
     vec2 u=v; vec2 q=cover(u);
     q=(q-.5)*(1.-.035-.025*sin(t*.07)-.05*s)+.5+vec2(.01*sin(t*.05),0.);
-    float band=smoothstep(.17,.26,q.y)*smoothstep(.47,.38,q.y);
+    float band=smoothstep(.355,.40,q.y)*smoothstep(.51,.465,q.y);
     vec2 off=band*vec2(sin(q.y*260.+t*1.7)*.0016+sin(q.x*34.+t*.8)*.0009, sin(q.x*60.+t*1.1)*.0012);
     float asp=R.x/R.y; float glow=0.;
     for(int i=0;i<8;i++){vec3 w=W[i]; float age=t-w.z; if(age<0.||age>4.) continue; vec2 d=(u-w.xy)*vec2(asp,1.); float r=length(d);
@@ -88,13 +94,12 @@ if(!reduce && 'IntersectionObserver' in window){
 })();
 
 /* ---------- 3D lake ---------- */
-(function lake(){
+function initLake(){
   const stage=document.getElementById('lakeStage'), fb=document.getElementById('lakeFallback');
-  if(!stage) return;
-  if(!window.THREE){fb.hidden=false;return}
-  let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){fb.hidden=false;return}
+  if(!stage||!window.THREE) return;
+  let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){return}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)); renderer.outputEncoding=THREE.sRGBEncoding;
-  stage.prepend(renderer.domElement);
+  stage.prepend(renderer.domElement); stage.classList.remove('nofx'); fb.hidden=true;
   const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(38,1,.1,400);
   scene.fog=new THREE.Fog(0x9ab,95,230);
   const hemi=new THREE.HemisphereLight(0xffffff,0x334433,.6); scene.add(hemi);
@@ -117,7 +122,7 @@ if(!reduce && 'IntersectionObserver' in window){
   scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})));
 
   // water
-  const wg=new THREE.PlaneGeometry(44,44,70,70); wg.rotateX(-Math.PI/2);
+  const wg=new THREE.PlaneGeometry(44,44,36,36); wg.rotateX(-Math.PI/2);
   const wmat=new THREE.MeshPhongMaterial({color:0x2a5560,specular:0xffffff,shininess:80,transparent:true,opacity:.93});
   const water=new THREE.Mesh(wg,wmat); water.position.y=-.15; scene.add(water);
   const wpos=wg.attributes.position, wbase=Float32Array.from(wpos.array);
@@ -161,7 +166,7 @@ if(!reduce && 'IntersectionObserver' in window){
   const pins={};
   const info={sunrise:{c:'var(--dawn)',title:'Sunrise',text:'Heated pool, hot tub, dock and gym. 5 bedrooms, sleeps 14.'},sunset:{c:'var(--dusk)',title:'Sunset',text:'Covered balcony, hot tub, fireplace, pet friendly. 6 bedrooms, sleeps 16.'}};
   const card=document.getElementById('lakeCard');
-  function select(key){for(const k in pins) pins[k].el.classList.toggle('on',k===key); const i=info[key]; card.innerHTML=`<h4 style="color:${i.c}">${i.title}</h4><p>${i.text}</p><a href="${ROOT}${key}/" style="color:${i.c}">View ${i.title}</a>`;}
+  function select(key){for(const k in pins) pins[k].el.classList.toggle('on',k===key); const i=info[key]; card.innerHTML=`<h3 style="color:${i.c}">${i.title}</h3><p>${i.text}</p><a href="${ROOT}${key}/" style="color:${i.c}">View ${i.title}</a>`;}
   for(const [key,g] of [['sunrise',hSunrise],['sunset',hSunset]]){
     const el=document.createElement('div'); el.className='pin'; el.style.setProperty('--c',info[key].c);
     el.innerHTML=`<button type="button" aria-label="Show ${info[key].title}"><span class="lab">${info[key].title}</span><span class="stem"></span></button>`;
@@ -185,7 +190,7 @@ if(!reduce && 'IntersectionObserver' in window){
     sun.position.set(Math.cos(ang)*-60, 6+el*50, -30+el*-10); sunDisc.position.copy(sun.position).multiplyScalar(1.6); sunDisc.material.color.set(sample(t,3));
     const night=1-Math.min(1,el*2.2); winMats.forEach(w=>w.color.setRGB(.25+.75*night,.2+.6*night,.12+.35*night));
     const mins=Math.round(lerp(6.6*60,20.2*60,t)); let h=Math.floor(mins/60),mm=mins%60; const ap=h>=12?'PM':'AM'; h=h%12||12;
-    out.textContent=`${h}:${String(mm).padStart(2,'0')} ${ap}`; lab.textContent=t<.12?'Dawn':t<.4?'Morning':t>.88?'Dusk':t>.6?'Evening':'Midday';
+    out.textContent=`${h}:${String(mm).padStart(2,'0')} ${ap}`; tod.setAttribute('aria-valuetext',out.textContent); lab.textContent=t<.12?'Dawn':t<.4?'Morning':t>.88?'Dusk':t>.6?'Evening':'Midday';
     if(t<.3) select('sunrise'); else if(t>.7) select('sunset');
   }
   tod.addEventListener('input',()=>setTod(tod.value/1000)); setTod(tod.value/1000);
@@ -214,59 +219,52 @@ if(!reduce && 'IntersectionObserver' in window){
     for(const k in pins){const {el,g}=pins[k]; v3.copy(g.position); v3.y+=5.4; v3.project(cam); const on=v3.z<1; el.style.display=on?'':'none'; el.style.transform=`translate(${((v3.x+1)/2*w).toFixed(1)}px,${((1-v3.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`;}
   }
   frame();
+}
+(function(){const st=document.getElementById('lakeStage'); if(!st) return;
+  const load=()=>{const s=document.createElement('script'); s.src=ROOT+'js/three.min.js'; s.onload=initLake; document.head.appendChild(s);};
+  if('IntersectionObserver' in window) new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting) return; o.disconnect(); load();},{rootMargin:'700px'}).observe(st); else load();
 })();
 
+/* ---------- gallery + lightbox (photos are in the HTML; this adds filters and the viewer) ---------- */
 (function(){
-/* ---------- gallery ---------- */
-const photos=[
- ['sunrise-aerial','Sunrise from above: house, pool, hot tub and dock','sunrise lake'],
- ['sunset-lakefront','Sunset across the water','sunset lake'],
- ['sunrise-pergola','Morning under the Sunrise pergola','sunrise lake'],
- ['sunset-balcony','The covered balcony at Sunset','sunset lake'],
- ['bass-boat','A largemouth bass from the lake','lake'],
- ['kitchen','Open kitchen and island','inside'],
- ['sunset-hottub-night','The Sunrise hot tub under the pergola after dark','sunrise lake'],
- ['deck-lounge','Lake-view deck lounge at Sunset','sunset lake'],
- ['bath','Walk-in shower and vanity','inside'],
- ['sunset-pool-concept','Concept rendering of the new pool at Sunset, expected March 2027','sunset concept'],
- ['kitchen-detail','Kitchen detail','inside'],
- ['bass-shore','Dusk catch from the shoreline','lake'],
- ['chef','Fully stocked cookware','inside'],
- ['welcome','Welcome entry','inside']];
-const grid=document.getElementById('grid'); if(!grid) return; const only=grid.dataset.only||'';
-grid.innerHTML=photos.map((p,i)=>(only&&!p[2].split(' ').includes(only))?'':`<figure data-tags="${p[2]}" data-i="${i}" tabindex="0" role="button" aria-label="Open photo: ${p[1]}"><img src="${ROOT}p/${p[0]}.jpg" alt="${p[1]}" loading="lazy">${p[2].includes('concept')?'<figcaption class="concept">Concept rendering</figcaption>':''}</figure>`).join('');
+const grid=document.getElementById('grid'); if(!grid) return;
+const figs=[...grid.querySelectorAll('figure')];
 document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b)); const f=b.dataset.f;
-  grid.querySelectorAll('figure').forEach(fg=>fg.hidden=!(f==='all'||fg.dataset.tags.split(' ').includes(f)));
-}));
-const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'); let cur=0;
-function vis(){return [...grid.querySelectorAll('figure:not([hidden])')].map(f=>+f.dataset.i)}
-function show(i){cur=i; lbImg.src=`${ROOT}p/${photos[i][0]}.jpg`; lbImg.alt=photos[i][1]; lbCap.textContent=photos[i][1]; lb.hidden=false; document.body.style.overflow='hidden';}
-function step(d){const v=vis(); const j=v.indexOf(cur); show(v[(j+d+v.length)%v.length]);}
-function close(){lb.hidden=true; document.body.style.overflow='';}
-grid.addEventListener('click',e=>{const f=e.target.closest('figure'); if(f) show(+f.dataset.i)});
-grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const f=e.target.closest('figure'); if(f){e.preventDefault(); show(+f.dataset.i)}}});
+  figs.forEach(fg=>fg.hidden=!(f==='all'||fg.dataset.tags.split(' ').includes(f)));}));
+const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'); let cur=null,last=null;
+const behind=()=>document.querySelectorAll('main,nav.nav,footer.site,#bookbar');
+const vis=()=>figs.filter(f=>!f.hidden);
+function show(f){cur=f; const im=f.querySelector('img'); lbImg.src=im.currentSrc||im.src; lbImg.alt=im.alt; lbCap.textContent=im.alt; lb.hidden=false; document.body.style.overflow='hidden'; behind().forEach(e=>e.inert=true); if(!lb.contains(document.activeElement)) lb.querySelector('.x').focus();}
+function step(d){const v=vis(); show(v[(v.indexOf(cur)+d+v.length)%v.length]);}
+function close(){lb.hidden=true; document.body.style.overflow=''; behind().forEach(e=>e.inert=false); if(last){last.focus();last=null}}
+grid.addEventListener('click',e=>{const f=e.target.closest('figure'); if(f){last=f;show(f)}});
+grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const f=e.target.closest('figure'); if(f){e.preventDefault(); last=f; show(f)}}});
 lb.querySelector('.x').onclick=close; lb.querySelector('.pv').onclick=()=>step(-1); lb.querySelector('.nx').onclick=()=>step(1);
 lb.addEventListener('click',e=>{if(e.target===lb) close()});
-addEventListener('keydown',e=>{if(lb.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1);});
+addEventListener('keydown',e=>{if(lb.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1);
+  if(e.key==='Tab'){const b=[...lb.querySelectorAll('button')]; const i=b.indexOf(document.activeElement); e.preventDefault(); b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
 let sx=null; lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true}); lb.addEventListener('touchend',e=>{if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) step(dx<0?1:-1); sx=null;});
-
 })();
-/* reviews: duplicate for seamless loop */
-const mq=document.getElementById('marquee'); if(mq&&!reduce) mq.innerHTML+=mq.innerHTML.replace(/<figure /g,'<figure aria-hidden="true" ');
 
 /* copy buttons */
-document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.copy).textContent;
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.copy), t=el.textContent;
   const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)};
-  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'});
+  const pick=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'};
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(pick); else pick();
 }));
 
 /* inquiry form: opens the guest's email app with the details filled in */
 const inq=document.getElementById('inq');
 if(inq) inq.addEventListener('submit',e=>{e.preventDefault(); const n=document.getElementById('formNote');
-  const v=id=>document.getElementById(id).value.trim();
-  if(!v('f-name')||!/^\S+@\S+\.\S+$/.test(v('f-email'))){n.textContent='Please add your name and a valid email so we can reply.';n.classList.remove('ok');return}
+  const el=id=>document.getElementById(id), v=id=>el(id).value.trim();
+  const fail=(msg,id)=>{n.textContent=msg; n.classList.remove('ok'); n.classList.add('err'); el(id).setAttribute('aria-invalid','true'); el(id).focus();};
+  ['f-name','f-email','f-out','f-guests'].forEach(id=>el(id).removeAttribute('aria-invalid'));
+  if(!v('f-name')) return fail('Please add your name so we can reply.','f-name');
+  if(!/^\S+@\S+\.\S+$/.test(v('f-email'))) return fail('Please add a valid email so we can reply.','f-email');
+  if(v('f-in')&&v('f-out')&&v('f-out')<=v('f-in')) return fail('Your departure date needs to be after your arrival date.','f-out');
+  if(v('f-guests')&&(+v('f-guests')<1||+v('f-guests')>30)) return fail('The two homes together sleep up to 30 guests.','f-guests');
   const body=`Name: ${v('f-name')}\nEmail: ${v('f-email')}\nHouse: ${v('f-house')}\nGuests: ${v('f-guests')}\nArrive: ${v('f-in')}\nDepart: ${v('f-out')}\n\n${v('f-msg')}`;
   location.href='mailto:schermatt@gmail.com?subject='+encodeURIComponent('Stay inquiry: '+v('f-house'))+'&body='+encodeURIComponent(body);
-  n.textContent='Your email app should open with your details filled in. If it does not, email or call us using the details on this page.'; n.classList.add('ok');});
+  n.textContent='Your email app should open with your details filled in. If it does not, call or email us using the details on this page.'; n.classList.remove('err'); n.classList.add('ok');});
 })();
