@@ -1,0 +1,749 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Signature Lake Reserve</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one long cinematic scroll that travels from dawn to dusk. The page light shifts from Sunrise gold to Sunset rose as you scroll. */
+:root{
+  color-scheme: dark;
+  --ink:#08161a;          /* deep lake water at night */
+  --ink-2:#0e2227;        /* raised surface */
+  --line:#21393d;         /* hairline */
+  --mist:#ece6da;         /* morning mist, primary text */
+  --mist-dim:#a9b4b0;     /* secondary text */
+  --dawn:#e9b766;         /* Sunrise gold */
+  --dusk:#d98c94;         /* Sunset rose */
+  --accent: var(--dawn);  /* moved by scroll */
+  --f-display:"Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gut-l:max(16px, env(safe-area-inset-left, 0px));
+  --gut-r:max(16px, env(safe-area-inset-right, 0px));
+  --maxw:1240px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--ink);color:var(--mist);font:400 16px/1.65 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--ink)}
+a{color:inherit}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.04;text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.eyebrow{font:500 12px/1.4 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.mono{font-family:var(--f-mono)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;gap:.6em;padding:.9em 1.4em;border-radius:999px;font:600 14px/1 var(--f-body);letter-spacing:.02em;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .25s, background .25s, color .25s, border-color .25s}
+.btn-solid{background:var(--accent);color:var(--ink)}
+.btn-solid:hover{transform:translateY(-2px)}
+.btn-ghost{border-color:color-mix(in srgb, var(--mist) 40%, transparent);color:var(--mist);background:color-mix(in srgb, var(--ink) 30%, transparent);backdrop-filter:blur(8px)}
+.btn-ghost:hover{border-color:var(--mist)}
+.btn .arr{transition:transform .25s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;transition:background .4s, border-color .4s;border-bottom:1px solid transparent}
+.nav.solid{background:color-mix(in srgb, var(--ink) 86%, transparent);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1}
+.brand b{font:400 21px/1 var(--f-display);letter-spacing:.01em}
+.brand span{font:500 9.5px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mist-dim);margin-top:5px}
+.nav-links{display:flex;gap:26px;font-size:14px}
+.nav-links a{text-decoration:none;color:var(--mist-dim);transition:color .2s}
+.nav-links a:hover{color:var(--mist)}
+@media (max-width:860px){.nav-links{display:none}}
+.nav .btn{padding:.75em 1.15em;font-size:13px}
+
+/* hero */
+.hero{position:relative;margin-top:-68px;min-height:min(820px, 92svh);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero-media{position:absolute;inset:0;z-index:-1}
+.hero-media img,.hero-media canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-media canvas{touch-action:pan-y}
+.hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, rgba(8,22,26,.6) 0%, rgba(8,22,26,.12) 24%, rgba(8,22,26,.42) 52%, rgba(8,22,26,.93) 100%);pointer-events:none}
+.hero-copy{padding-block:120px 56px;width:100%;pointer-events:none}
+.hero-copy > *{pointer-events:auto}
+.hero h1{font-size:clamp(46px, 9vw, 116px);max-width:11ch;text-shadow:0 2px 30px rgba(4,12,14,.55)}
+.hero-sub{text-shadow:0 1px 14px rgba(4,12,14,.7)}
+.hero h1 em{font-style:italic;color:var(--dawn)}
+.hero h1 em.d{color:var(--dusk)}
+.hero-sub{max-width:52ch;margin-top:22px;font-size:clamp(16px,1.7vw,19px);color:color-mix(in srgb, var(--mist) 88%, transparent)}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;margin-top:44px;padding-top:18px;border-top:1px solid color-mix(in srgb, var(--mist) 20%, transparent);font:400 12px/1.4 var(--f-mono);letter-spacing:.08em;color:var(--mist-dim)}
+.touch-hint{display:inline-flex;align-items:center;gap:8px}
+.touch-hint i{width:8px;height:8px;border-radius:50%;background:var(--dawn);box-shadow:0 0 0 0 var(--dawn);animation:ping 2.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--dawn) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+/* facts strip */
+.facts{border-bottom:1px solid var(--line)}
+.facts-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.fact{padding:30px 18px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0;padding-left:0}
+.fact b{display:block;font:400 clamp(34px,4vw,50px)/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums}
+.fact span{display:block;margin-top:10px;font:500 11px/1.4 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim)}
+@media (max-width:860px){.facts-grid{grid-template-columns:repeat(2,1fr)}.fact{border-left:0;border-top:1px solid var(--line);padding-left:0}.fact:nth-child(-n+2){border-top:0}.fact:last-child{grid-column:1/-1}}
+
+section{scroll-margin-top:72px}
+.sec{padding-block:clamp(72px,10vw,140px)}
+.sec-head{display:grid;grid-template-columns:1fr 1fr;gap:28px 60px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.sec-head h2{font-size:clamp(38px,5.4vw,72px)}
+.sec-head p{color:var(--mist-dim);max-width:52ch}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr}}
+
+/* houses */
+.houses{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,32px)}
+@media (max-width:900px){.houses{grid-template-columns:1fr}}
+.house{position:relative;display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-width:0}
+.house-media{position:relative;aspect-ratio:4/3.1;overflow:hidden;max-width:100%}
+.house-media img{width:100%;height:118%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(1.02);will-change:transform}
+.house-tag{position:absolute;left:16px;top:16px;font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 11px;border-radius:999px;background:color-mix(in srgb, var(--ink) 70%, transparent);backdrop-filter:blur(8px)}
+.house-tag i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.house-body{padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:20px;flex:1}
+.house h3{font-size:clamp(46px,5vw,68px);font-style:italic}
+.house[data-h="sunrise"] h3,.house[data-h="sunrise"] .hl{color:var(--dawn)}
+.house[data-h="sunset"] h3,.house[data-h="sunset"] .hl{color:var(--dusk)}
+.house-lede{color:var(--mist-dim)}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.specs div{padding:14px 0;text-align:left}
+.specs div+div{padding-left:14px;border-left:1px solid var(--line)}
+.specs b{display:block;font:400 30px/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums}
+.specs span{font:500 10.5px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mist)}
+.chips li.hl{border-color:currentColor}
+.house-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.house-foot small{font:400 12px/1.4 var(--f-mono);color:var(--mist-dim);letter-spacing:.04em}
+.house[data-h="sunset"] .btn-solid{background:var(--dusk)}
+.house[data-h="sunrise"] .btn-solid{background:var(--dawn)}
+.together{margin-top:clamp(18px,2.4vw,32px);display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;padding:26px clamp(22px,3vw,34px);border-radius:22px;border:1px solid var(--line);background:linear-gradient(100deg, color-mix(in srgb,var(--dawn) 14%, var(--ink-2)), var(--ink-2) 45%, color-mix(in srgb,var(--dusk) 14%, var(--ink-2)))}
+.together h3{font-size:clamp(26px,3vw,36px)}
+.together p{color:var(--mist-dim);max-width:56ch;margin-top:6px}
+
+/* 3D lake */
+.lake{position:relative;background:radial-gradient(120% 80% at 50% 0%, var(--ink-2), var(--ink) 70%)}
+.lake-stage{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;max-width:100%;min-height:420px;background:#0d2228}
+@media (max-width:700px){.lake-stage{aspect-ratio:auto;height:520px}}
+.lake-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.lake-stage canvas:active{cursor:grabbing}
+.lake-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;white-space:nowrap;will-change:transform}
+.pin button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pin .lab{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 11px;border-radius:999px;background:color-mix(in srgb, var(--ink) 78%, transparent);backdrop-filter:blur(6px);border:1px solid color-mix(in srgb,var(--c) 60%, transparent);color:var(--mist);transition:transform .25s, background .25s}
+.pin .stem{width:1px;height:26px;background:linear-gradient(var(--c),transparent)}
+.pin.on .lab{background:var(--c);color:var(--ink);transform:scale(1.06)}
+.lake-ui{position:absolute;left:0;right:0;bottom:0;padding:18px clamp(16px,2.5vw,26px) 20px;display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;background:linear-gradient(transparent, rgba(6,16,19,.82))}
+.lake-ui label{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim)}
+.lake-ui output{font:500 13px/1 var(--f-mono);min-width:7ch;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#9fd0e0 50%,var(--dusk))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#9fd0e0 50%,var(--dusk))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 5px rgba(255,220,160,.25),0 0 24px 6px rgba(255,200,120,.5)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 5px rgba(255,220,160,.25),0 0 24px 6px rgba(255,200,120,.5)}
+.lake-note{position:absolute;right:14px;top:14px;font:400 10.5px/1.3 var(--f-mono);letter-spacing:.08em;color:var(--mist-dim);background:rgba(6,16,19,.6);padding:7px 10px;border-radius:8px}
+.lake-card{position:absolute;left:14px;top:14px;max-width:min(300px, calc(100% - 28px));padding:16px 18px;border-radius:16px;background:rgba(6,16,19,.78);backdrop-filter:blur(10px);border:1px solid var(--line)}
+.lake-card h4{margin:0;font:italic 400 30px/1 var(--f-display)}
+.lake-card p{margin-top:8px;font-size:13.5px;color:var(--mist-dim)}
+.lake-card a{display:inline-block;margin-top:10px;font:600 13px/1 var(--f-body);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+@media (max-width:700px){.lake-note{top:auto;bottom:84px;right:12px}.lake-card{max-width:210px;padding:12px 14px}.lake-card h4{font-size:24px}.lake-card p{font-size:12.5px}}
+.lake-points{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.lake-points div{border-top:1px solid var(--line);padding-top:16px}
+.lake-points h4{margin:0 0 6px;font:400 22px/1.2 var(--f-display)}
+.lake-points p{color:var(--mist-dim);font-size:15px}
+@media (max-width:760px){.lake-points{grid-template-columns:1fr;gap:18px}}
+
+/* experiences rail */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px, 30%);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media (max-width:700px){.rail{grid-auto-columns:78%}}
+.exp{scroll-snap-align:start;position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;max-width:100%;background:var(--ink-2)}
+.exp img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.exp:hover img{transform:scale(1.06)}
+.exp figcaption{position:absolute;inset:auto 0 0 0;padding:60px 20px 20px;background:linear-gradient(transparent, rgba(6,16,19,.92))}
+.exp h4{margin:0;font:400 28px/1.05 var(--f-display)}
+.exp p{margin-top:6px;font-size:14px;color:color-mix(in srgb,var(--mist) 80%, transparent)}
+
+/* location */
+.loc{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(30px,5vw,70px);align-items:center}
+@media (max-width:900px){.loc{grid-template-columns:1fr}}
+.route{position:relative;padding:8px 0}
+.stop{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.stop:first-child{border-top:1px solid var(--line)}
+.stop .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font:500 12px/1 var(--f-mono);color:var(--accent)}
+.stop h4{margin:0;font:400 22px/1.2 var(--f-display)}
+.stop p{font-size:13.5px;color:var(--mist-dim)}
+.stop .d{font:400 30px/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.stop .d small{display:block;margin-top:6px;font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim)}
+.loc-copy h2{font-size:clamp(38px,5vw,66px)}
+.loc-copy p{margin-top:18px;color:var(--mist-dim);max-width:50ch}
+.coords{margin-top:24px;font:400 13px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--mist-dim)}
+
+/* reviews */
+.reviews{overflow:hidden;border-block:1px solid var(--line);padding-block:clamp(56px,8vw,100px)}
+.marquee{display:flex;gap:22px;width:max-content;animation:slide 70s linear infinite}
+.reviews:hover .marquee{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.marquee{animation:none;flex-wrap:wrap;width:auto;padding-inline:16px}}
+.q{width:min(420px, 82vw);flex:none;padding:26px;border-radius:18px;background:var(--ink-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.q blockquote{margin:0;font:italic 400 22px/1.32 var(--f-display)}
+.q footer{margin-top:auto;display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--mist-dim)}
+.q footer b{font-weight:500;color:var(--mist)}
+.q .h-sunrise{color:var(--dawn)} .q .h-sunset{color:var(--dusk)}
+.reviews .wrap{margin-bottom:36px}
+.reviews h2{font-size:clamp(34px,4.6vw,60px)}
+
+/* gallery */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button{font:500 13px/1 var(--f-body);padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mist-dim);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--mist);color:var(--ink);border-color:var(--mist)}
+.grid{columns:3 280px;column-gap:14px}
+.grid figure{margin:0 0 14px;break-inside:avoid;position:relative;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--ink-2)}
+.grid figure[hidden]{display:none}
+.grid img{width:100%;height:auto;transition:transform .9s cubic-bezier(.2,.7,.2,1), filter .4s}
+.grid figure:hover img{transform:scale(1.04)}
+.grid figcaption{position:absolute;left:10px;bottom:10px;font:500 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:7px 9px;border-radius:999px;background:rgba(6,16,19,.72)}
+.grid figcaption.concept{background:var(--dusk);color:var(--ink)}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(4,10,12,.94);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 56px) var(--gut-r) calc(env(safe-area-inset-bottom,0px) + 56px) var(--gut-l)}
+.lb img{max-height:100%;max-width:100%;object-fit:contain;border-radius:10px}
+.lb p{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;font:400 13px/1.4 var(--f-mono);color:var(--mist-dim)}
+.lb button{position:absolute;background:rgba(255,255,255,.08);color:var(--mist);border:1px solid var(--line);border-radius:999px;width:46px;height:46px;font-size:20px;cursor:pointer}
+.lb .x{top:calc(env(safe-area-inset-top,0px) + 10px);right:var(--gut-r)}
+.lb .pv{left:var(--gut-l);top:50%} .lb .nx{right:var(--gut-r);top:50%}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(30px,5vw,80px)}
+@media (max-width:900px){.faq{grid-template-columns:1fr}}
+.faq h2{font-size:clamp(38px,5vw,66px)}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:18px;padding:22px 0;font:400 21px/1.3 var(--f-display)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:300 26px/1 var(--f-body);color:var(--accent);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:var(--mist-dim);max-width:62ch}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px)}
+@media (max-width:900px){.contact{grid-template-columns:1fr}}
+.contact h2{font-size:clamp(40px,5.4vw,74px)}
+.reach{margin-top:28px;display:grid;gap:14px}
+.reach div{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.reach .lbl{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim);width:72px}
+.reach .val{font:400 22px/1.2 var(--f-display);user-select:all}
+.copy{margin-left:auto;font:500 12px/1 var(--f-body);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mist-dim);cursor:pointer}
+form{display:grid;gap:14px;padding:clamp(22px,3vw,34px);border-radius:22px;background:var(--ink-2);border:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
+form label{display:grid;gap:7px;font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim)}
+form input,form select,form textarea{font:400 15px/1.4 var(--f-body);color:var(--mist);background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;min-width:0}
+form textarea{min-height:110px;resize:vertical}
+.form-note{font-size:13px;color:var(--mist-dim)}
+.form-note.ok{color:var(--accent)}
+
+footer.site{border-top:1px solid var(--line);padding-block:40px calc(110px + env(safe-area-inset-bottom,0px))}
+.foot{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center;font:400 12px/1.5 var(--f-mono);color:var(--mist-dim);letter-spacing:.04em}
+
+/* sticky booking bar */
+.bookbar{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:12px var(--gut-r) calc(12px + env(safe-area-inset-bottom,0px)) var(--gut-l);background:color-mix(in srgb, var(--ink) 90%, transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:center;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.bookbar.show{transform:none}
+.bookbar span{font:500 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim);margin-right:auto}
+@media (min-width:700px){.bookbar span{margin-right:12px}}
+.bookbar .btn{padding:.8em 1.1em;font-size:13px}
+.bookbar .sr{background:var(--dawn);color:var(--ink)} .bookbar .ss{background:var(--dusk);color:var(--ink)}
+
+/* reveal: visible at rest, gentle rise when observed */
+.rv{transition:transform 1s cubic-bezier(.2,.7,.2,1), opacity 1s}
+.rv.pre{transform:translateY(26px);opacity:.35}
+@media (prefers-reduced-motion: reduce){.rv.pre{transform:none;opacity:1}}
+</style>
+
+<nav class="nav" id="nav" aria-label="Primary">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Signature Lake Reserve, home"><b>Signature Lake Reserve</b><span>Grain Valley · Missouri</span></a>
+    <div class="nav-links">
+      <a href="#houses">The Houses</a><a href="#lake">The Lake</a><a href="#location">Location</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-solid" href="#houses">Check dates <span class="arr">→</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-media" id="heroMedia">
+    <img id="heroImg" src="p/sunrise-pergola.jpg" alt="Sunrise over the private lake, seen from the covered pergola lounge at Sunrise house" fetchpriority="high">
+  </div>
+  <div class="hero-shade"></div>
+  <div class="wrap hero-copy">
+    <p class="eyebrow" style="color:var(--dawn)">A private, stocked 12-acre lake · minutes from Kansas City</p>
+    <h1>Wake to <em>Sunrise.</em> Stay for <em class="d">Sunset.</em></h1>
+    <p class="hero-sub">Two lakefront homes share one private lake in Grain Valley, Missouri. You get a heated pool, hot tubs, and bass from the dock, and Arrowhead and Kauffman stadiums are 16 miles away.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-solid" href="#houses">Choose your house <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#lake">Explore the lake in 3D</a>
+    </div>
+    <div class="hero-meta">
+      <span>39.065° N · 94.226° W</span>
+      <span class="touch-hint" id="touchHint"><i></i>Touch the water</span>
+    </div>
+  </div>
+</header>
+
+<div class="facts">
+  <div class="wrap facts-grid">
+    <div class="fact"><b>12</b><span>Acre private lake</span></div>
+    <div class="fact"><b>30</b><span>Guests across both homes</span></div>
+    <div class="fact"><b>11</b><span>Bedrooms in total</span></div>
+    <div class="fact"><b>2</b><span>Private hot tubs</span></div>
+    <div class="fact"><b>16 mi</b><span>To Arrowhead &amp; Kauffman</span></div>
+  </div>
+</div>
+
+<section class="sec" id="houses">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">The houses</p><h2>Two homes, one shoreline. Pick your hour.</h2></div>
+      <p>Sunrise and Sunset sit on the same private water. Each has its own hot tub, kitchen and lake view. Book one for your group, or take both and have the whole lake to yourselves.</p>
+    </div>
+
+    <div class="houses">
+      <article class="house rv" data-h="sunrise">
+        <div class="house-media"><img class="plx" src="p/sunrise-aerial.jpg" alt="Aerial view of Sunrise: the house, pool, hot tub and dock on the lake" loading="lazy"><span class="house-tag"><i style="background:var(--dawn)"></i>Pool · Dock · Gym</span></div>
+        <div class="house-body">
+          <h3>Sunrise</h3>
+          <p class="house-lede">The resort side of the lake. A heated pool, hot tub, full grill and bar sit a few steps from the dock, where guests catch bass and crappie.</p>
+          <div class="specs"><div><b>5</b><span>Bedrooms</span></div><div><b>3.5</b><span>Baths</span></div><div><b>7</b><span>Beds</span></div><div><b>14</b><span>Guests</span></div></div>
+          <ul class="chips"><li class="hl">Heated pool</li><li class="hl">Hot tub</li><li>Fishing dock</li><li>Home gym</li><li>Indoor fireplace</li><li>Outdoor bar &amp; grill</li><li>Kid &amp; infant friendly</li><li>Garage</li></ul>
+          <div class="house-foot"><small>Check-in 3 PM · Check-out 11 AM</small><a class="btn btn-solid" href="https://signaturelakereserve.guestybookings.com/en/properties/6ae16d256dc53d005a17af46" target="_blank" rel="noopener">See dates &amp; book <span class="arr">→</span></a></div>
+        </div>
+      </article>
+
+      <article class="house rv" data-h="sunset">
+        <div class="house-media"><img class="plx" src="p/sunset-balcony.jpg" alt="The covered balcony at Sunset with lounge and dining seating overlooking the lake" loading="lazy"><span class="house-tag"><i style="background:var(--dusk)"></i>Balcony · Pets welcome</span></div>
+        <div class="house-body">
+          <h3>Sunset</h3>
+          <p class="house-lede">The larger home, with a covered balcony built for golden hour, a private hot tub and an indoor fireplace. Your dog is welcome too. A new outdoor pool is under construction.</p>
+          <div class="specs"><div><b>6</b><span>Bedrooms</span></div><div><b>4</b><span>Baths</span></div><div><b>8</b><span>Beds</span></div><div><b>16</b><span>Guests</span></div></div>
+          <ul class="chips"><li class="hl">Covered balcony</li><li class="hl">Hot tub</li><li>Pet friendly</li><li>Indoor fireplace</li><li>Sound system</li><li>Dishwasher</li><li>Washer &amp; dryer</li><li>Workspace</li></ul>
+          <div class="house-foot"><small>Check-in 4 PM · Check-out 11 AM · Pool expected Mar 15, 2027</small><a class="btn btn-solid" href="https://signaturelakereserve.guestybookings.com/en/properties/6aa320a77f0d430019ee7854" target="_blank" rel="noopener">See dates &amp; book <span class="arr">→</span></a></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="together rv">
+      <div><h3>Book both. Have the lake to yourselves.</h3><p>Reserve Sunrise and Sunset together for up to 30 guests and 11 bedrooms. It suits big family trips and group getaways.</p></div>
+      <a class="btn btn-ghost" href="#contact">Ask about both homes <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec lake" id="lake">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">The lake</p><h2>Twelve private acres of water, stocked for you.</h2></div>
+      <p>Drag the sun from dawn to dusk to see the light move across the water. Turn the scene with your finger, and tap a house to learn more. The model is illustrative, not a survey.</p>
+    </div>
+    <div class="lake-stage" id="lakeStage">
+      <img class="lake-fallback" id="lakeFallback" src="p/sunrise-aerial.jpg" alt="Aerial photo of the private lake with Sunrise and Sunset on the shore" hidden>
+      <div class="lake-card" id="lakeCard"><h4 style="color:var(--dawn)">Sunrise</h4><p>Heated pool, hot tub, dock and gym. 5 bedrooms, sleeps 14.</p><a href="#houses" style="color:var(--dawn)">View Sunrise</a></div>
+      <span class="lake-note">Illustrative · not to scale</span>
+      <div class="lake-ui">
+        <label for="tod">Dawn</label>
+        <input id="tod" type="range" min="0" max="1000" value="180" aria-label="Time of day, from sunrise to sunset">
+        <output id="todOut" for="tod">7:10 AM</output>
+      </div>
+    </div>
+    <div class="lake-points">
+      <div class="rv"><h4>Fish from the dock</h4><p>Guests land bass and crappie from the shore. Fishing is welcome; please release any fish over 15 inches.</p></div>
+      <div class="rv"><h4>Water to yourselves</h4><p>The lake is private to the Reserve. Outside watercraft aren't allowed, so the water stays calm and quiet.</p></div>
+      <div class="rv"><h4>Every room faces the water</h4><p>Both homes sit right on the shoreline, with decks, a pergola and a balcony looking over the lake.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="experiences" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Your days here</p><h2>From first cast to last soak.</h2></div>
+      <p>Swipe through a day at the Reserve. Every photo here was taken on the property.</p>
+    </div>
+    <div class="rail" tabindex="0" aria-label="Experiences, scroll sideways">
+      <figure class="exp"><img src="p/bass-boat.jpg" alt="A guest holding a largemouth bass caught on the lake at dawn" loading="lazy"><figcaption><h4>Dawn on the water</h4><p>Bass and crappie, a few steps from your door.</p></figcaption></figure>
+      <figure class="exp"><img src="p/sunrise-pergola.jpg" alt="Covered pergola lounge at Sunrise facing the sunrise" loading="lazy"><figcaption><h4>Coffee under the pergola</h4><p>The sun comes up over the trees and across the lake.</p></figcaption></figure>
+      <figure class="exp"><img src="p/kitchen.jpg" alt="Open kitchen with island seating and pendant lights" loading="lazy"><figcaption><h4>A kitchen for a crowd</h4><p>Island seating, full cookware and room for everyone to help.</p></figcaption></figure>
+      <figure class="exp"><img src="p/deck-lounge.jpg" alt="Lakeview deck with sectional seating" loading="lazy"><figcaption><h4>Long afternoons</h4><p>Decks and lounges made for doing nothing at all.</p></figcaption></figure>
+      <figure class="exp"><img src="p/sunset-hottub-night.jpg" alt="The hot tub at Sunset at night with lake views" loading="lazy"><figcaption><h4>Hot tub after dark</h4><p>Each home has its own, open all year.</p></figcaption></figure>
+      <figure class="exp"><img src="p/bass-shore.jpg" alt="A guest holding a bass on the grassy shoreline at dusk" loading="lazy"><figcaption><h4>One more cast</h4><p>Dusk is the best time to fish.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="location" style="padding-top:0">
+  <div class="wrap loc">
+    <div class="loc-copy rv">
+      <p class="eyebrow">Location</p>
+      <h2>A private lake on game day.</h2>
+      <p>The Reserve sits on East Argo Road in Grain Valley, just east of Kansas City. Spend the morning on the dock, catch the Chiefs or the Royals in the afternoon, and be back in the hot tub after the game.</p>
+      <p class="coords">30107 &amp; 30301 E Argo Rd · Grain Valley, MO 64029<br>39.065° N · 94.226° W</p>
+    </div>
+    <div class="route rv" aria-label="Distances from the Reserve">
+      <div class="stop"><span class="dot">0</span><div><h4>Signature Lake Reserve</h4><p>Private 12-acre lake, two homes</p></div><div class="d">Start<small>Grain Valley</small></div></div>
+      <div class="stop"><span class="dot">KC</span><div><h4>GEHA Field at Arrowhead</h4><p>Kansas City Chiefs</p></div><div class="d">16<small>miles</small></div></div>
+      <div class="stop"><span class="dot">KC</span><div><h4>Kauffman Stadium</h4><p>Royals, same Truman Sports Complex</p></div><div class="d">16<small>miles</small></div></div>
+      <div class="stop"><span class="dot">KC</span><div><h4>Downtown Kansas City</h4><p>Power &amp; Light, the Crossroads, the Plaza beyond</p></div><div class="d">~25<small>miles</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews" aria-label="Guest reviews">
+  <div class="wrap rv"><p class="eyebrow">Guest reviews</p><h2>What guests remember.</h2></div>
+  <div class="marquee" id="marquee">
+    <figure class="q"><blockquote>“The heated pool was such a hit even in October!”</blockquote><footer><span><b>Courtney</b> · Airbnb · Oct 2026</span><span class="h-sunrise">Sunrise</span></footer></figure>
+    <figure class="q"><blockquote>“One of the highlights was fishing right from the dock. We had so much fun and caught several bass and crappie!”</blockquote><footer><span><b>Stacey</b> · Airbnb · Sep 2026</span><span class="h-sunrise">Sunrise</span></footer></figure>
+    <figure class="q"><blockquote>“The outdoor space felt like our own private resort, with a pool, hot tub, full grill, bar, and plenty of room to enjoy.”</blockquote><footer><span><b>Emalee</b> · Airbnb · Aug 2026</span><span class="h-sunrise">Sunrise</span></footer></figure>
+    <figure class="q"><blockquote>“Spacious, clean, and a magical outdoor space!”</blockquote><footer><span><b>Madison</b> · Airbnb · Aug 2026</span><span class="h-sunrise">Sunrise</span></footer></figure>
+    <figure class="q"><blockquote>“Such a great stay for me and my friends. A beautiful view, everything was so cozy and welcoming, and very pet friendly with dog bowls ready.”</blockquote><footer><span><b>Beverly</b> · Colorado</span><span class="h-sunset">Sunset</span></footer></figure>
+    <figure class="q"><blockquote>“Place was very beautiful inside and out!”</blockquote><footer><span><b>Wayne</b> · Nebraska</span><span class="h-sunset">Sunset</span></footer></figure>
+    <figure class="q"><blockquote>“Good spot! Family had a great time.”</blockquote><footer><span><b>Damon</b> · Texas</span><span class="h-sunset">Sunset</span></footer></figure>
+  </div>
+</section>
+
+<section class="sec" id="gallery">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><p class="eyebrow">Gallery</p><h2>Inside and out.</h2></div>
+      <p>Tap any photo to open it full screen. The Sunset pool is shown as a concept rendering until it opens.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter photos">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="sunrise" aria-pressed="false">Sunrise</button>
+      <button type="button" data-f="sunset" aria-pressed="false">Sunset</button>
+      <button type="button" data-f="lake" aria-pressed="false">The lake</button>
+      <button type="button" data-f="inside" aria-pressed="false">Interiors</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="sec" id="faq" style="padding-top:0">
+  <div class="wrap faq">
+    <div class="rv"><p class="eyebrow">Good to know</p><h2>Questions, answered.</h2></div>
+    <div>
+      <details><summary>Where exactly is the Reserve?</summary><p>On East Argo Road in Grain Valley, Missouri, just east of Kansas City. Both homes are on the same private 12-acre lake, about 16 miles from Arrowhead and Kauffman stadiums.</p></details>
+      <details><summary>What are check-in and check-out times?</summary><p>Sunrise checks in at 3 PM and Sunset at 4 PM. Both check out at 11 AM.</p></details>
+      <details><summary>Can I bring my dog?</summary><p>Yes, at Sunset, which is pet friendly. A pet fee applies. Sunrise does not allow pets.</p></details>
+      <details><summary>Can we fish and use the lake?</summary><p>Yes. Fishing is welcome; please catch and release any fish longer than 15 inches. You're welcome to use the lake, but outside watercraft aren't allowed.</p></details>
+      <details><summary>Do both houses have a pool and hot tub?</summary><p>Both homes have a private hot tub. Sunrise has a heated outdoor pool. Sunset's new pool is expected to open March 15, 2027, weather permitting. If the pool matters for your dates, please check with us before you book.</p></details>
+      <details><summary>Can I book directly on this site?</summary><p>Yes. Choose a house and select "See dates &amp; book" to check live availability and book directly.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="contact" style="padding-top:0">
+  <div class="wrap contact">
+    <div class="rv">
+      <p class="eyebrow">Plan your stay</p>
+      <h2>Tell us your dates. We'll handle the rest.</h2>
+      <div class="reach">
+        <div><span class="lbl">Call</span><span class="val" id="phone">(202) 276-7014</span><button class="copy" type="button" data-copy="phone">Copy</button></div>
+        <div><span class="lbl">Email</span><span class="val" id="email">schermatt@gmail.com</span><button class="copy" type="button" data-copy="email">Copy</button></div>
+        <div><span class="lbl">Hours</span><span class="val" style="user-select:text">Mon–Fri · 9 AM–6 PM</span></div>
+      </div>
+    </div>
+    <form id="inq" novalidate>
+      <div class="row2"><label for="f-name">Name<input id="f-name" name="name" autocomplete="name" required></label><label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
+      <div class="row2"><label for="f-house">House<select id="f-house" name="house"><option>Sunrise</option><option>Sunset</option><option>Both homes</option><option>Not sure yet</option></select></label><label for="f-guests">Guests<input id="f-guests" name="guests" type="number" min="1" max="30" inputmode="numeric" placeholder="e.g. 12"></label></div>
+      <div class="row2"><label for="f-in">Arrive<input id="f-in" name="arrive" type="date"></label><label for="f-out">Depart<input id="f-out" name="depart" type="date"></label></div>
+      <label for="f-msg">Anything else<textarea id="f-msg" name="message" placeholder="Occasion, pets, game tickets, questions…"></textarea></label>
+      <button class="btn btn-solid" type="submit" style="justify-self:start">Send inquiry <span class="arr">→</span></button>
+      <p class="form-note" id="formNote" aria-live="polite">Preview only: this form will be connected to your inbox when the site goes live.</p>
+    </form>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap foot">
+    <span>© Signature Retreats LLC · Signature Lake Reserve</span>
+    <span>Grain Valley, Missouri · 39.065° N 94.226° W</span>
+  </div>
+</footer>
+
+<div class="bookbar" id="bookbar" aria-label="Book a house">
+  <span>Check dates</span>
+  <a class="btn sr" href="https://signaturelakereserve.guestybookings.com/en/properties/6ae16d256dc53d005a17af46" target="_blank" rel="noopener">Sunrise</a>
+  <a class="btn ss" href="https://signaturelakereserve.guestybookings.com/en/properties/6aa320a77f0d430019ee7854" target="_blank" rel="noopener">Sunset</a>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+  <button class="x" type="button" aria-label="Close">×</button>
+  <button class="pv" type="button" aria-label="Previous photo">‹</button>
+  <button class="nx" type="button" aria-label="Next photo">›</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(lerp(pa>>16,pb>>16,t)),g=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1)}
+
+/* ---------- scroll: dawn → dusk accent, nav, booking bar, parallax ---------- */
+const nav=document.getElementById('nav'), bar=document.getElementById('bookbar'), root=document.documentElement;
+const plx=[...document.querySelectorAll('.plx')];
+let heroScroll=0;
+function onScroll(){
+  const y=scrollY, h=document.body.scrollHeight-innerHeight;
+  const t=clamp(y/Math.max(1,h),0,1);
+  root.style.setProperty('--accent', mixHex('#e9b766','#d98c94', clamp((t-.15)/.7,0,1)));
+  nav.classList.toggle('solid', y>40);
+  bar.classList.toggle('show', y>innerHeight*.8 && y < h-200);
+  heroScroll=clamp(y/innerHeight,0,1);
+  if(!reduce) for(const im of plx){const r=im.parentElement.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) continue; const p=(r.top+r.height/2-innerHeight/2)/innerHeight; im.style.setProperty('--py', (-p*40-20).toFixed(1)+'px');}
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+/* reveal (content is visible at rest; only rises when seen) */
+if(!reduce && 'IntersectionObserver' in window){
+  const els=[...document.querySelectorAll('.rv')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(el=>{const r=el.getBoundingClientRect(); if(r.top>innerHeight){el.classList.add('pre'); io.observe(el);}});
+}
+
+/* ---------- hero: WebGL water ---------- */
+(function hero(){
+  const host=document.getElementById('heroMedia'), img=document.getElementById('heroImg');
+  const cv=document.createElement('canvas'); const gl=cv.getContext('webgl',{premultipliedAlpha:false,antialias:false});
+  if(!gl) return;
+  const vs=`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 R,I;uniform float t,s;uniform vec3 W[8];
+  vec2 cover(vec2 u){float rs=R.x/R.y,ri=I.x/I.y;vec2 k=rs>ri?vec2(1.,ri/rs):vec2(rs/ri,1.);return (u-.5)*k+.5;}
+  void main(){
+    vec2 u=v; vec2 q=cover(u);
+    q=(q-.5)*(1.-.035-.025*sin(t*.07)-.05*s)+.5+vec2(.01*sin(t*.05),0.);
+    float band=smoothstep(.17,.26,q.y)*smoothstep(.47,.38,q.y);
+    vec2 off=band*vec2(sin(q.y*260.+t*1.7)*.0016+sin(q.x*34.+t*.8)*.0009, sin(q.x*60.+t*1.1)*.0012);
+    float asp=R.x/R.y; float glow=0.;
+    for(int i=0;i<8;i++){vec3 w=W[i]; float age=t-w.z; if(age<0.||age>4.) continue; vec2 d=(u-w.xy)*vec2(asp,1.); float r=length(d);
+      float front=age*.32; float env=exp(-abs(r-front)*14.)*exp(-age*1.1); float wv=sin(r*70.-age*9.)*env;
+      off+=normalize(d+1e-5)*wv*.016/asp; glow+=max(wv,0.)*.35;}
+    vec3 c=texture2D(T,clamp(q+off,0.,1.)).rgb;
+    float sp=pow(max(0.,sin(q.x*120.+t*2.1)*sin(q.y*420.-t*1.4)),14.)*band;
+    c+=vec3(1.,.82,.55)*(sp*.35+glow*.25);
+    float vig=smoothstep(1.25,.35,length((v-.5)*vec2(1.2,1.)));
+    c*=mix(.72,1.,vig); c=mix(c,c*vec3(1.04,.97,.9),.25); c*=1.-.35*s;
+    gl_FragColor=vec4(c,1.);
+  }`;
+  function sh(type,src){const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){throw new Error(gl.getShaderInfoLog(o))}return o}
+  let pr; try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);}catch(e){return}
+  gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(pr,n), uR=U('R'),uI=U('I'),ut=U('t'),us=U('s'),uW=U('W');
+  const waves=new Float32Array(24).fill(-99); let wi=0;
+  function start(){
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}catch(e){return}
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.uniform2f(uI,img.naturalWidth,img.naturalHeight);
+    host.appendChild(cv); img.style.visibility='hidden';
+    const t0=performance.now(); let vis=true, last=0;
+    new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(cv);
+    function size(){const d=Math.min(devicePixelRatio||1,1.75);const w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);gl.uniform2f(uR,w,h);}}
+    function addWave(x,y){const now=(performance.now()-t0)/1000; if(now-last<.08) return; last=now; waves[wi*3]=x;waves[wi*3+1]=y;waves[wi*3+2]=now;wi=(wi+1)%8;}
+    function pt(e){const r=cv.getBoundingClientRect();addWave((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height);document.getElementById('touchHint').style.opacity=.4}
+    host.parentElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pt(e)},{passive:true});
+    host.parentElement.addEventListener('pointerdown',pt,{passive:true});
+    let auto=0;
+    function frame(){
+      requestAnimationFrame(frame); if(!vis) return; size();
+      const now=(performance.now()-t0)/1000;
+      if(!reduce && now-auto>3.2){auto=now; addWave(.3+Math.random()*.5,.25+Math.random()*.15);}
+      gl.uniform1f(ut,reduce?0:now); gl.uniform1f(us,heroScroll); gl.uniform3fv(uW,waves);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
+    frame();
+  }
+  if(img.complete && img.naturalWidth) start(); else img.addEventListener('load',start,{once:true});
+})();
+
+/* ---------- 3D lake ---------- */
+(function lake(){
+  const stage=document.getElementById('lakeStage'), fb=document.getElementById('lakeFallback');
+  if(!window.THREE){fb.hidden=false;return}
+  let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){fb.hidden=false;return}
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)); renderer.outputEncoding=THREE.sRGBEncoding;
+  stage.prepend(renderer.domElement);
+  const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(38,1,.1,400);
+  scene.fog=new THREE.Fog(0x9ab,95,230);
+  const hemi=new THREE.HemisphereLight(0xffffff,0x334433,.6); scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xffffff,1.2); scene.add(sun);
+  const amb=new THREE.AmbientLight(0xffffff,.15); scene.add(amb);
+
+  // lake outline: irregular blob
+  const R=th=>13+2.4*Math.sin(3*th+1.1)+1.5*Math.sin(5*th+2.3)+.9*Math.sin(7*th+.4);
+  const lakeD=(x,z)=>{const th=Math.atan2(z,x);return Math.hypot(x,z)-R(th)};
+  const n2=(x,z)=>Math.sin(x*.21+z*.13)*Math.cos(z*.17-x*.07)+.5*Math.sin(x*.5+1.3)*Math.sin(z*.43);
+
+  // terrain
+  const tg=new THREE.PlaneGeometry(120,120,140,140); tg.rotateX(-Math.PI/2);
+  const pos=tg.attributes.position, cols=[]; const cA=new THREE.Color('#4f6b34'), cB=new THREE.Color('#2b4a2a'), cS=new THREE.Color('#8a7f62'), tmp=new THREE.Color();
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),d=lakeD(x,z);let y;
+    if(d<0) y=-1.6+Math.min(0,d)*.04; else y=Math.min(d*.22,4.5)+n2(x,z)*.9*Math.min(1,d/6)+Math.max(0,d-18)*.12;
+    pos.setY(i,y);
+    tmp.copy(d<1.6?cS:cA).lerp(cB,clamp((d-4)/22,0,1)); cols.push(tmp.r,tmp.g,tmp.b);}
+  tg.setAttribute('color',new THREE.Float32BufferAttribute(cols,3)); tg.computeVertexNormals();
+  scene.add(new THREE.Mesh(tg,new THREE.MeshLambertMaterial({vertexColors:true})));
+
+  // water
+  const wg=new THREE.PlaneGeometry(44,44,70,70); wg.rotateX(-Math.PI/2);
+  const wmat=new THREE.MeshPhongMaterial({color:0x2a5560,specular:0xffffff,shininess:80,transparent:true,opacity:.93});
+  const water=new THREE.Mesh(wg,wmat); water.position.y=-.15; scene.add(water);
+  const wpos=wg.attributes.position, wbase=Float32Array.from(wpos.array);
+
+  // trees (instanced)
+  const treeG=new THREE.ConeGeometry(.9,3.2,6); treeG.translate(0,1.6,0);
+  const trees=new THREE.InstancedMesh(treeG,new THREE.MeshLambertMaterial({color:0x2f5a2c}),420);
+  const m=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(); let k=0, seed=7;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const houseAng={sunrise:2.55,sunset:-0.55};
+  while(k<420){const th=rnd()*Math.PI*2, rr=R(th)+2.4+Math.pow(rnd(),1.4)*20, x=Math.cos(th)*rr, z=Math.sin(th)*rr;
+    let near=false; for(const a of Object.values(houseAng)){const hx=Math.cos(a)*(R(a)+4),hz=Math.sin(a)*(R(a)+4); if(Math.hypot(x-hx,z-hz)<6.5) near=true;} if(near) continue;
+    const d=lakeD(x,z); const y=Math.min(d*.22,4.5)+n2(x,z)*.9*Math.min(1,d/6)+Math.max(0,d-18)*.12;
+    const sc=.55+rnd()*.6; p.set(x,y-.2,z); s.set(sc,sc*(.8+rnd()*.7),sc); m.compose(p,q,s); trees.setMatrixAt(k++,m);}
+  scene.add(trees);
+
+  // houses
+  const winMats=[];
+  function house(name,ang,w,dpt,floors,col){
+    const g=new THREE.Group(); const r=R(ang)+4.2; g.position.set(Math.cos(ang)*r, 0, Math.sin(ang)*r);
+    const ground=Math.min((r-R(ang))*.22,4.5); g.position.y=ground-.05; g.lookAt(0,g.position.y,0);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(w,1.5*floors,dpt),new THREE.MeshLambertMaterial({color:col})); body.position.y=.75*floors; g.add(body);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w,dpt)/2*1.05,1.7,4),new THREE.MeshLambertMaterial({color:0x3a3330})); roof.rotation.y=Math.PI/4; roof.scale.set(1,1,dpt/w); roof.position.y=1.5*floors+.85; g.add(roof);
+    const wm=new THREE.MeshBasicMaterial({color:0xffc977}); winMats.push(wm);
+    for(let f=0;f<floors;f++) for(let i=0;i<4;i++){const wn=new THREE.Mesh(new THREE.PlaneGeometry(.55,.6),wm); wn.position.set(-w/2+.8+i*(w-1.6)/3, .75+f*1.5, dpt/2+.01); g.add(wn);}
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(w*1.1,.15,1.6),new THREE.MeshLambertMaterial({color:0x6b5440})); deck.position.set(0,.9,dpt/2+.8); g.add(deck);
+    scene.add(g); return g;
+  }
+  const hSunrise=house('sunrise',houseAng.sunrise,5.2,3.4,2,0x8a6f5a);
+  const hSunset=house('sunset',houseAng.sunset,6,3.6,2,0x5a4d45);
+  // pool + dock at Sunrise
+  const pool=new THREE.Mesh(new THREE.BoxGeometry(3.2,.12,1.7),new THREE.MeshPhongMaterial({color:0x37c0e0,emissive:0x0b4b5a,shininess:100}));
+  pool.position.set(0,.05,4.3); hSunrise.add(pool);
+  const dockA=houseAng.sunrise+.18, dock=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,4.5),new THREE.MeshLambertMaterial({color:0x7a6046}));
+  dock.position.set(Math.cos(dockA)*(R(dockA)-1.2),.05,Math.sin(dockA)*(R(dockA)-1.2)); dock.lookAt(0,.05,0); scene.add(dock);
+
+  // sun disc
+  const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(2.6,24,16),new THREE.MeshBasicMaterial({color:0xffe2a8,fog:false})); scene.add(sunDisc);
+
+  // pins
+  const pins={};
+  const info={sunrise:{c:'var(--dawn)',title:'Sunrise',text:'Heated pool, hot tub, dock and gym. 5 bedrooms, sleeps 14.'},sunset:{c:'var(--dusk)',title:'Sunset',text:'Covered balcony, hot tub, fireplace, pet friendly. 6 bedrooms, sleeps 16.'}};
+  const card=document.getElementById('lakeCard');
+  function select(key){for(const k in pins) pins[k].el.classList.toggle('on',k===key); const i=info[key]; card.innerHTML=`<h4 style="color:${i.c}">${i.title}</h4><p>${i.text}</p><a href="#houses" style="color:${i.c}">View ${i.title}</a>`;}
+  for(const [key,g] of [['sunrise',hSunrise],['sunset',hSunset]]){
+    const el=document.createElement('div'); el.className='pin'; el.style.setProperty('--c',info[key].c);
+    el.innerHTML=`<button type="button" aria-label="Show ${info[key].title}"><span class="lab">${info[key].title}</span><span class="stem"></span></button>`;
+    el.querySelector('button').addEventListener('click',()=>{select(key); target=Math.atan2(g.position.z,g.position.x)+.0001; autoSpin=false;});
+    stage.appendChild(el); pins[key]={el,g};
+  }
+  select('sunrise');
+
+  // time of day
+  const tod=document.getElementById('tod'), out=document.getElementById('todOut'), lab=stage.querySelector('.lake-ui label');
+  const keys=[ // t, sky, fog, sunColor, intensity, hemiSky, water
+    [0, '#f2b98a','#e7b99a','#ffb070',.9,'#f5c9a0','#4a5f6a'],
+    [.3,'#a9cfe6','#b8d3df','#fff3dc',1.25,'#cfe6f5','#2f6672'],
+    [.7,'#9fc3d9','#b4ccd6','#ffe9c4',1.15,'#d0e2ee','#2c5f6c'],
+    [1, '#d8879a','#b98a99','#ff8f6b',.85,'#e6a0aa','#4a4a62']];
+  function sample(t,idx){let a=keys[0],b=keys[keys.length-1];for(let i=0;i<keys.length-1;i++){if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break}}const f=(t-a[0])/((b[0]-a[0])||1);return typeof a[idx]==='number'?lerp(a[idx],b[idx],f):mixHex(a[idx],b[idx],f)}
+  function setTod(t){
+    const sky=sample(t,1); scene.background=new THREE.Color(sky); scene.fog.color.set(sample(t,2));
+    sun.color.set(sample(t,3)); sun.intensity=sample(t,4); hemi.color.set(sample(t,5)); wmat.color.set(sample(t,6));
+    const ang=lerp(.08,Math.PI-.08,t); const el=Math.sin(ang);
+    sun.position.set(Math.cos(ang)*-60, 6+el*50, -30+el*-10); sunDisc.position.copy(sun.position).multiplyScalar(1.6); sunDisc.material.color.set(sample(t,3));
+    const night=1-Math.min(1,el*2.2); winMats.forEach(w=>w.color.setRGB(.25+.75*night,.2+.6*night,.12+.35*night));
+    const mins=Math.round(lerp(6.6*60,20.2*60,t)); let h=Math.floor(mins/60),mm=mins%60; const ap=h>=12?'PM':'AM'; h=h%12||12;
+    out.textContent=`${h}:${String(mm).padStart(2,'0')} ${ap}`; lab.textContent=t<.12?'Dawn':t<.4?'Morning':t>.88?'Dusk':t>.6?'Evening':'Midday';
+    if(t<.3) select('sunrise'); else if(t>.7) select('sunset');
+  }
+  tod.addEventListener('input',()=>setTod(tod.value/1000)); setTod(tod.value/1000);
+
+  // camera orbit
+  let yaw=2.2, target=yaw, pitch=.82, dist=74, autoSpin=!reduce, drag=null;
+  const cv=renderer.domElement;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:target,pitch,horiz:null}; autoSpin=false;});
+  addEventListener('pointermove',e=>{if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(drag.horiz===null && Math.hypot(dx,dy)>6) drag.horiz=Math.abs(dx)>Math.abs(dy) || e.pointerType==='mouse';
+    if(drag.horiz){target=drag.yaw-dx*.006; if(e.pointerType==='mouse') pitch=clamp(drag.pitch+dy*.003,.3,1.1);}},{passive:true});
+  addEventListener('pointerup',()=>{drag=null});
+  addEventListener('pointercancel',()=>{drag=null});
+
+  let vis=false; new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'100px'}).observe(stage);
+  const v3=new THREE.Vector3(); let t0=performance.now();
+  function size(){const w=stage.clientWidth,h=stage.clientHeight; if(cv.width!==Math.round(w*renderer.getPixelRatio())||cv.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov=w<600?54:36; cam.updateProjectionMatrix();}}
+  function frame(){
+    requestAnimationFrame(frame); if(!vis) return; size();
+    const time=(performance.now()-t0)/1000;
+    if(autoSpin) target+=.0016; yaw+=(target-yaw)*.06;
+    cam.position.set(Math.cos(yaw)*dist*Math.cos(pitch), Math.sin(pitch)*dist, Math.sin(yaw)*dist*Math.cos(pitch)); cam.lookAt(0,0,0);
+    if(!reduce){for(let i=0;i<wpos.count;i++){const x=wbase[i*3],z=wbase[i*3+2]; wpos.setY(i,Math.sin(x*.55+time*1.1)*.06+Math.cos(z*.45+time*.8)*.06);} wpos.needsUpdate=true; wg.computeVertexNormals();}
+    renderer.render(scene,cam);
+    const w=stage.clientWidth,h=stage.clientHeight;
+    for(const k in pins){const {el,g}=pins[k]; v3.copy(g.position); v3.y+=5.4; v3.project(cam); const on=v3.z<1; el.style.display=on?'':'none'; el.style.transform=`translate(${((v3.x+1)/2*w).toFixed(1)}px,${((1-v3.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`;}
+  }
+  frame();
+})();
+
+/* ---------- gallery ---------- */
+const photos=[
+ ['sunrise-aerial','Sunrise from above: house, pool, hot tub and dock','sunrise lake'],
+ ['sunset-lakefront','Sunset across the water','sunset lake'],
+ ['sunrise-pergola','Morning under the Sunrise pergola','sunrise lake'],
+ ['sunset-balcony','The covered balcony at Sunset','sunset lake'],
+ ['bass-boat','A largemouth bass from the lake','lake'],
+ ['kitchen','Open kitchen and island','inside'],
+ ['sunset-hottub-night','Sunset hot tub at night','sunset'],
+ ['deck-lounge','Lake-view deck lounge','lake'],
+ ['bath','Walk-in shower and vanity','inside'],
+ ['sunset-pool-concept','Concept rendering of the new pool at Sunset, expected March 2027','sunset concept'],
+ ['kitchen-detail','Kitchen detail','inside'],
+ ['bass-shore','Dusk catch from the shoreline','lake'],
+ ['chef','Fully stocked cookware','inside'],
+ ['welcome','Welcome entry','inside']];
+const grid=document.getElementById('grid');
+grid.innerHTML=photos.map((p,i)=>`<figure data-tags="${p[2]}" data-i="${i}" tabindex="0" role="button" aria-label="Open photo: ${p[1]}"><img src="p/${p[0]}.jpg" alt="${p[1]}" loading="lazy">${p[2].includes('concept')?'<figcaption class="concept">Concept rendering</figcaption>':''}</figure>`).join('');
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b)); const f=b.dataset.f;
+  grid.querySelectorAll('figure').forEach(fg=>fg.hidden=!(f==='all'||fg.dataset.tags.split(' ').includes(f)));
+}));
+const lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'); let cur=0;
+function vis(){return [...grid.querySelectorAll('figure:not([hidden])')].map(f=>+f.dataset.i)}
+function show(i){cur=i; lbImg.src=`p/${photos[i][0]}.jpg`; lbImg.alt=photos[i][1]; lbCap.textContent=photos[i][1]; lb.hidden=false; document.body.style.overflow='hidden';}
+function step(d){const v=vis(); const j=v.indexOf(cur); show(v[(j+d+v.length)%v.length]);}
+function close(){lb.hidden=true; document.body.style.overflow='';}
+grid.addEventListener('click',e=>{const f=e.target.closest('figure'); if(f) show(+f.dataset.i)});
+grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const f=e.target.closest('figure'); if(f){e.preventDefault(); show(+f.dataset.i)}}});
+lb.querySelector('.x').onclick=close; lb.querySelector('.pv').onclick=()=>step(-1); lb.querySelector('.nx').onclick=()=>step(1);
+lb.addEventListener('click',e=>{if(e.target===lb) close()});
+addEventListener('keydown',e=>{if(lb.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowRight') step(1); if(e.key==='ArrowLeft') step(-1);});
+let sx=null; lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true}); lb.addEventListener('touchend',e=>{if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) step(dx<0?1:-1); sx=null;});
+
+/* reviews: duplicate for seamless loop */
+const mq=document.getElementById('marquee'); if(!reduce) mq.innerHTML+=mq.innerHTML.replace(/<figure /g,'<figure aria-hidden="true" ');
+
+/* copy buttons */
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.copy).textContent;
+  const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)};
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'});
+}));
+
+/* form (preview) */
+document.getElementById('inq').addEventListener('submit',e=>{e.preventDefault(); const n=document.getElementById('formNote');
+  const nm=document.getElementById('f-name').value.trim(), em=document.getElementById('f-email').value.trim();
+  if(!nm||!/^\S+@\S+\.\S+$/.test(em)){n.textContent='Please add your name and a valid email so we can reply.';n.classList.remove('ok');return}
+  n.textContent='Preview only: nothing was sent. On the live site this goes straight to your inbox.'; n.classList.add('ok');});
+})();
+</script>
+
+</body></html>

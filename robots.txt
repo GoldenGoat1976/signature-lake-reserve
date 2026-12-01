@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.signaturelake-reserve.com/sitemap.xml
