@@ -6,8 +6,8 @@
   --line:#21393d;         /* hairline */
   --mist:#ece6da;         /* morning mist, primary text */
   --mist-dim:#a9b4b0;     /* secondary text */
-  --dawn:#e9b766;         /* Sunrise gold */
-  --dusk:#d98c94;         /* Sunset rose */
+  --dawn:#f2bd77;         /* Sunrise gold */
+  --dusk:#ee8262;         /* Sunset rose */
   --accent: var(--dawn);  /* moved by scroll */
   --f-display:"Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
   --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -130,8 +130,8 @@ section{scroll-margin-top:72px}
 .lake-ui label{font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mist-dim)}
 .lake-ui output{font:500 13px/1 var(--f-mono);min-width:7ch;text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#9fd0e0 50%,var(--dusk))}
-input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#9fd0e0 50%,var(--dusk))}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#bfe0f2 50%,var(--dusk))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--dawn),#bfe0f2 50%,var(--dusk))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 5px rgba(255,220,160,.25),0 0 24px 6px rgba(255,200,120,.5)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff6e2;box-shadow:0 0 0 5px rgba(255,220,160,.25),0 0 24px 6px rgba(255,200,120,.5)}
 .lake-note{position:absolute;right:14px;top:14px;font:400 10.5px/1.3 var(--f-mono);letter-spacing:.08em;color:var(--mist-dim);background:rgba(6,16,19,.6);padding:7px 10px;border-radius:8px}
@@ -305,3 +305,9 @@ footer.site{border-top:1px solid var(--line);padding-block:40px calc(110px + env
 .foot-nav a{text-decoration:none;color:var(--mist-dim)}
 .foot-nav a:hover{color:var(--mist)}
 .sec.tight{padding-top:0}
+
+:root{--twilight:#8f9fe0}
+.cta{background:linear-gradient(100deg, color-mix(in srgb,var(--dawn) 18%, var(--ink-2)), var(--ink-2) 42%, color-mix(in srgb,var(--dusk) 16%, var(--ink-2)) 78%, color-mix(in srgb,var(--twilight) 16%, var(--ink-2)))}
+.together{background:linear-gradient(100deg, color-mix(in srgb,var(--dawn) 16%, var(--ink-2)), var(--ink-2) 42%, color-mix(in srgb,var(--dusk) 14%, var(--ink-2)) 78%, color-mix(in srgb,var(--twilight) 14%, var(--ink-2)))}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--dawn),#bfe0f2 45%,var(--dusk) 86%,var(--twilight))}
+input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--dawn),#bfe0f2 45%,var(--dusk) 86%,var(--twilight))}

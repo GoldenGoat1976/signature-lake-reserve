@@ -13,7 +13,7 @@ let heroScroll=0;
 function onScroll(){
   const y=scrollY, h=document.body.scrollHeight-innerHeight;
   const t=clamp(y/Math.max(1,h),0,1);
-  root.style.setProperty('--accent', mixHex('#e9b766','#d98c94', clamp((t-.15)/.7,0,1)));
+  root.style.setProperty('--accent', mixHex('#f2bd77','#ee8262', clamp((t-.15)/.7,0,1)));
   nav.classList.toggle('solid', y>40);
   if(bar) bar.classList.toggle('show', y>innerHeight*.8 && y < h-200);
   heroScroll=clamp(y/innerHeight,0,1);
@@ -176,7 +176,7 @@ if(!reduce && 'IntersectionObserver' in window){
     [0, '#f2b98a','#e7b99a','#ffb070',.9,'#f5c9a0','#4a5f6a'],
     [.3,'#a9cfe6','#b8d3df','#fff3dc',1.25,'#cfe6f5','#2f6672'],
     [.7,'#9fc3d9','#b4ccd6','#ffe9c4',1.15,'#d0e2ee','#2c5f6c'],
-    [1, '#d8879a','#b98a99','#ff8f6b',.85,'#e6a0aa','#4a4a62']];
+    [1, '#e98f6c','#a98aa6','#ff8a5c',.85,'#e8a58e','#484a68']];
   function sample(t,idx){let a=keys[0],b=keys[keys.length-1];for(let i=0;i<keys.length-1;i++){if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break}}const f=(t-a[0])/((b[0]-a[0])||1);return typeof a[idx]==='number'?lerp(a[idx],b[idx],f):mixHex(a[idx],b[idx],f)}
   function setTod(t){
     const sky=sample(t,1); scene.background=new THREE.Color(sky); scene.fog.color.set(sample(t,2));

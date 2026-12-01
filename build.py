@@ -133,13 +133,28 @@ if(inq) inq.addEventListener('submit',e=>{e.preventDefault(); const n=document.g
 })();""" % EMAIL
 js = js[:g0] + "(function(){\n" + gal + "})();\n" + tail
 
+# ---------- palette: sampled from the property's own dawn and dusk photos ----------
+DAWN, DUSK, TWILIGHT = "#f2bd77", "#ee8262", "#8f9fe0"   # apricot-gold sunrise, coral sunset, periwinkle twilight
+def recolor(t):
+    for old, new in [("#e9b766", DAWN), ("#d98c94", DUSK), ("#9fd0e0", "#bfe0f2"),
+                     ("'#d8879a','#b98a99','#ff8f6b',.85,'#e6a0aa','#4a4a62'", "'#e98f6c','#a98aa6','#ff8a5c',.85,'#e8a58e','#484a68'")]:
+        t = t.replace(old, new)
+    return t
+css = recolor(css) + """
+:root{--twilight:%s}
+.cta{background:linear-gradient(100deg, color-mix(in srgb,var(--dawn) 18%%, var(--ink-2)), var(--ink-2) 42%%, color-mix(in srgb,var(--dusk) 16%%, var(--ink-2)) 78%%, color-mix(in srgb,var(--twilight) 16%%, var(--ink-2)))}
+.together{background:linear-gradient(100deg, color-mix(in srgb,var(--dawn) 16%%, var(--ink-2)), var(--ink-2) 42%%, color-mix(in srgb,var(--dusk) 14%%, var(--ink-2)) 78%%, color-mix(in srgb,var(--twilight) 14%%, var(--ink-2)))}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--dawn),#bfe0f2 45%%,var(--dusk) 86%%,var(--twilight))}
+input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--dawn),#bfe0f2 45%%,var(--dusk) 86%%,var(--twilight))}
+""" % TWILIGHT
+js = recolor(js)
 (HERE / "css").mkdir(exist_ok=True); (HERE / "js").mkdir(exist_ok=True)
 (HERE / "css" / "site.css").write_text(css.strip() + "\n", encoding="utf8")
 (HERE / "js" / "site.js").write_text(js.strip() + "\n", encoding="utf8")
 
 # ---------- shared page chrome ----------
 NAV = [("sunrise/", "Sunrise"), ("sunset/", "Sunset"), ("lake/", "The Lake"), ("location/", "Location"), ("gallery/", "Gallery"), ("faq/", "FAQ & Contact")]
-FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308161a'/%3E%3Ccircle cx='32' cy='30' r='12' fill='%23e9b766'/%3E%3Crect y='34' width='64' height='30' fill='%2308161a'/%3E%3Cpath d='M10 42h44M16 50h32' stroke='%23d98c94' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308161a'/%3E%3Ccircle cx='32' cy='30' r='12' fill='%23f2bd77'/%3E%3Crect y='34' width='64' height='30' fill='%2308161a'/%3E%3Cpath d='M10 42h44M16 50h32' stroke='%23ee8262' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
 
 def fix_paths(html, root):
     return html.replace('src="p/', f'src="{root}p/')
