@@ -225,7 +225,7 @@ const photos=[
  ['sunset-balcony','The covered balcony at Sunset','sunset lake'],
  ['bass-boat','A largemouth bass from the lake','lake'],
  ['kitchen','Open kitchen and island','inside'],
- ['sunset-hottub-night','Hot tub under the pergola after dark','lake'],
+ ['sunset-hottub-night','The Sunrise hot tub under the pergola after dark','sunrise lake'],
  ['deck-lounge','Lake-view deck lounge at Sunset','sunset lake'],
  ['bath','Walk-in shower and vanity','inside'],
  ['sunset-pool-concept','Concept rendering of the new pool at Sunset, expected March 2027','sunset concept'],

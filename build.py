@@ -117,7 +117,7 @@ gal = swap(gal, "const grid=document.getElementById('grid');", "const grid=docum
 gal = swap(gal, "grid.innerHTML=photos.map((p,i)=>`", "grid.innerHTML=photos.map((p,i)=>(only&&!p[2].split(' ').includes(only))?'':`")
 gal = swap(gal, 'src="p/${p[0]}.jpg"', 'src="${ROOT}p/${p[0]}.jpg"')
 gal = swap(gal, "lbImg.src=`p/${photos[i][0]}.jpg`", "lbImg.src=`${ROOT}p/${photos[i][0]}.jpg`")
-gal = swap(gal, "['sunset-hottub-night','Sunset hot tub at night','sunset']", "['sunset-hottub-night','Hot tub under the pergola after dark','lake']")
+gal = swap(gal, "['sunset-hottub-night','Sunset hot tub at night','sunset']", "['sunset-hottub-night','The Sunrise hot tub under the pergola after dark','sunrise lake']")
 gal = swap(gal, "['deck-lounge','Lake-view deck lounge','lake']", "['deck-lounge','Lake-view deck lounge at Sunset','sunset lake']")
 tail = js[g1:]
 tail = swap(tail, "const mq=document.getElementById('marquee'); if(!reduce) mq.innerHTML", "const mq=document.getElementById('marquee'); if(mq&&!reduce) mq.innerHTML")
