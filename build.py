@@ -262,6 +262,7 @@ houses = swap(houses, "<h3>Sunset</h3>", '<h3><a href="{root}sunset/">Sunset</a>
 houses = swap(houses, '<li>Garage</li></ul>', '<li>Garage</li></ul>\n          <a class="more t-dawn" href="{root}sunrise/">Tour Sunrise →</a>')
 houses = swap(houses, '<li>Workspace</li></ul>', '<li>Workspace</li></ul>\n          <a class="more t-dusk" href="{root}sunset/">Tour Sunset →</a>')
 houses = swap(houses, 'href="#contact"', 'href="{root}faq/#contact"')
+houses = swap(houses, '<li class="hl">', "<li>", count=4)
 hero = swap(HERO, '<img id="heroImg" src="p/sunrise-pergola.jpg"', '<img id="heroImg" src="p/sunrise-pergola.jpg" width="1200" height="800"')
 lake_home = swap(S["lake"], "<h2>Twelve private acres of water, stocked for you.</h2>", "<h2>Twelve private acres of water, stocked for you.</h2>")
 home = "\n".join([hero, FACTS, houses, lake_home, S["reviews"],
