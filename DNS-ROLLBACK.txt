@@ -1,0 +1,4 @@
+DNS for signaturelake-reserve.com before the switch to GitHub Pages (2026-12-02), for rollback to the old Guesty-built site:
+A      @    18.197.248.23   (TTL 600)
+A      @    52.59.120.70    (TTL 1 hour)
+CNAME  www  s.eu-multiscreensite.com.  (TTL 1 hour)
