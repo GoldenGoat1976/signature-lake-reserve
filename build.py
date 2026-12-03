@@ -607,7 +607,7 @@ house_page("sunrise", "Sunrise", "dawn", "sr-aerial-pool", "Aerial view of Sunri
     "Five bedrooms and seven beds, for up to 14 guests.",
     "A queen inflatable bed is also at the house for extra guests.")
 
-ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in 6 bedrooms with 10 beds and 4 bathrooms. Four bedrooms have a king bed, one of them with two twins as well, and two main-floor rooms each have a full and a twin."),
+ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in 6 bedrooms with 10 beds and 4 bathrooms. Four bedrooms have a king bed, one of them with a twin bunk bed as well, and two main-floor rooms each have a full and a twin."),
         ("Is Sunset pet friendly?", "Yes. Dogs are welcome at Sunset, and a pet fee applies."),
         ("Does Sunset have a pool?", "A new outdoor pool is under construction and is expected to open March 15, 2027, weather permitting. Sunset has a private hot tub now. If the pool matters for your dates, please check with us before you book."),
         ("Can we use the lake from Sunset?", "Yes. Sunset sits on the same private 12-acre lake as Sunrise. Fishing is welcome, with catch and release for fish longer than 15 inches. Outside watercraft are not allowed."),
@@ -631,7 +631,7 @@ house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view 
     "Sunset Lake House, Pet Friendly, Sleeps 16 | Near Kansas City",
     "Sunset is a 6-bedroom, pet-friendly lakefront rental in Grain Valley, MO with a covered balcony, hot tub and fireplace. Sleeps 16. 16 miles from Arrowhead.",
     "Sunset, inside and out.",
-    [("Primary bedroom", "1 king"), ("Main floor bedroom 1", "1 king"), ("Main floor bedroom 2", "1 full and 1 twin"), ("Main floor bedroom 3", "1 full and 1 twin"), ("Lower level bedroom 1", "1 king and 2 twins"), ("Lower level bedroom 2", "1 king")],
+    [("Primary bedroom", "1 king"), ("Main floor bedroom 1", "1 king"), ("Main floor bedroom 2", "1 full and 1 twin"), ("Main floor bedroom 3", "1 full and 1 twin"), ("Lower level bedroom 1", "1 king and a twin bunk bed"), ("Lower level bedroom 2", "1 king")],
     "Six bedrooms and ten beds, for up to 16 guests.")
 
 # ---------- LAKE ----------
