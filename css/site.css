@@ -313,6 +313,13 @@ html[data-tone=dawn]{--accent:var(--dawn)} html[data-tone=dusk]{--accent:var(--d
 .kv div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv div span:first-child{color:var(--mist-dim)}
 .kv div span:last-child{text-align:right}
+.rooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rooms li{padding:20px 22px;border-radius:18px;background:var(--ink-2);border:1px solid var(--line)}
+.rooms li span{display:block;font-size:13px;letter-spacing:.04em;color:var(--mist-dim);margin-bottom:6px}
+.rooms li b{font-size:18px;font-weight:500}
+.rooms-note{margin-top:16px;font-size:15px;color:var(--mist-dim)}
+@media (max-width:900px){.rooms{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.rooms{grid-template-columns:1fr}}
 .facts .specs b{font-size:clamp(34px,4vw,50px)}
 .facts .specs div{padding:26px 0}
 .facts .specs div+div{padding-left:18px}

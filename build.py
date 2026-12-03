@@ -223,6 +223,13 @@ html[data-tone=dawn]{--accent:var(--dawn)} html[data-tone=dusk]{--accent:var(--d
 .kv div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv div span:first-child{color:var(--mist-dim)}
 .kv div span:last-child{text-align:right}
+.rooms{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rooms li{padding:20px 22px;border-radius:18px;background:var(--ink-2);border:1px solid var(--line)}
+.rooms li span{display:block;font-size:13px;letter-spacing:.04em;color:var(--mist-dim);margin-bottom:6px}
+.rooms li b{font-size:18px;font-weight:500}
+.rooms-note{margin-top:16px;font-size:15px;color:var(--mist-dim)}
+@media (max-width:900px){.rooms{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.rooms{grid-template-columns:1fr}}
 .facts .specs b{font-size:clamp(34px,4vw,50px)}
 .facts .specs div{padding:26px 0}
 .facts .specs div+div{padding-left:18px}
@@ -529,7 +536,7 @@ urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reser
      home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
 
 # ---------- HOUSE PAGES ----------
-def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about, amenities, facts, quotes, qas, schema_obj, title, desc, photos_h2):
+def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about, amenities, facts, quotes, qas, schema_obj, title, desc, photos_h2, rooms, rooms_sub, rooms_note=""):
     specs_html = "".join(f"<div><b{' class=\"word t-' + tone + '\"' if not v[0].isdigit() else ''}>{v}</b><span>{k}</span></div>" for k, v in specs)
     body = f"""<header class="phero">
   <img class="bg" src="p/{hero_img}.jpg" alt="{hero_alt}" fetchpriority="high" style="object-position:{pos}">
@@ -546,6 +553,11 @@ def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about,
 <section class="sec"><div class="wrap split">
   <div class="prose rv">{about}</div>
   <div class="panel rv"><h3>Good to know</h3><div class="kv">{"".join(f"<div><span>{k}</span><span>{v}</span></div>" for k, v in facts)}</div></div>
+</div></section>
+<section class="sec tight" id="bedrooms"><div class="wrap">
+  <div class="sec-head rv"><div><p class="eyebrow t-{tone}">Bedrooms</p><h2>Where everyone sleeps.</h2></div><p>{rooms_sub}</p></div>
+  <ul class="rooms rv">{"".join(f"<li><span>{r}</span><b>{b}</b></li>" for r, b in rooms)}</ul>
+  {f'<p class="rooms-note rv">{rooms_note}</p>' if rooms_note else ''}
 </div></section>
 <section class="sec tight"><div class="wrap">
   <div class="sec-head rv"><div><p class="eyebrow t-{tone}">Amenities</p><h2>What's at {name}.</h2></div><p>Everything listed here is at the house and included in your stay.</p></div>
@@ -566,7 +578,7 @@ def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about,
 {cta(f"Book {name}, or take both homes.", "Sunrise and Sunset together sleep up to 30 across 11 bedrooms, with the whole lake to yourselves.")}"""
     urls.append(page(f"{key}/", title, desc, body, [schema_obj, crumbs(name, f"{key}/"), faq_schema(qas)], og=f"og-{key}", preload=f"p/{hero_img}.jpg", tone=tone))
 
-sr_q = [("How many guests does Sunrise sleep?", "Sunrise sleeps up to 14 guests in 5 bedrooms with 7 beds and 3.5 bathrooms."),
+sr_q = [("How many guests does Sunrise sleep?", "Sunrise sleeps up to 14 guests in 5 bedrooms with 7 beds and 3.5 bathrooms. There are three king bedrooms, including the primary, and two upstairs rooms that each have a full and a twin. A queen inflatable bed is also available."),
         ("Is the pool at Sunrise heated?", "Yes. Sunrise has a heated outdoor pool and a private hot tub beside the lake."),
         ("Can we fish from Sunrise?", "Yes. Sunrise has its own dock on the private 12-acre lake. Guests catch bass and crappie. Please release any fish longer than 15 inches."),
         ("Are pets allowed at Sunrise?", "No, Sunrise does not allow pets. Sunset, the second home on the same lake, is pet friendly."),
@@ -586,13 +598,16 @@ house_page("sunrise", "Sunrise", "dawn", "sr-aerial-pool", "Aerial view of Sunri
     + quote("The outdoor space felt like our own private resort, with a pool, hot tub, full grill, bar, and plenty of room to enjoy.", "Emalee · Airbnb · Aug 2026", "h-sunrise", "Sunrise"),
     sr_q,
     rental("sunrise", "Sunrise", "5-bedroom lakefront vacation rental with a heated pool, hot tub, fishing dock and gym on a private 12-acre lake in Grain Valley, Missouri. Sleeps 14.",
-           "15:00", {"@type": "BedDetails", "numberOfBeds": 7}, 5, 3.5, 14, False,
+           "15:00", [{"@type": "BedDetails", "numberOfBeds": 3, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Single"}, {"@type": "BedDetails", "numberOfBeds": 1, "typeOfBed": "Air mattress"}], 5, 3.5, 14, False,
            ["pool", ("poolType", "Outdoor"), "hotTub", "gymFitnessEquipment", "fireplace", "kitchen", "washerDryer", "wifi", "ac", "heating", "outdoorGrill", "childFriendly"]),
     "Sunrise Lake House with Heated Pool, Sleeps 14 | Near Kansas City",
     "Sunrise is a 5-bedroom lakefront rental in Grain Valley, MO with a heated pool, hot tub, fishing dock and gym. Sleeps 14. 16 miles from Arrowhead Stadium.",
-    "Sunrise, inside and out.")
+    "Sunrise, inside and out.",
+    [("Primary bedroom", "1 king"), ("Upstairs bedroom 1", "1 king"), ("Upstairs bedroom 2", "1 king"), ("Upstairs bedroom 3", "1 full and 1 twin"), ("Upstairs bedroom 4", "1 full and 1 twin")],
+    "Five bedrooms and seven beds, for up to 14 guests.",
+    "A queen inflatable bed is also at the house for extra guests.")
 
-ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in 6 bedrooms with 8 beds and 4 bathrooms."),
+ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in 6 bedrooms with 10 beds and 4 bathrooms. Four bedrooms have a king bed, one of them with two twins as well, and two main-floor rooms each have a full and a twin."),
         ("Is Sunset pet friendly?", "Yes. Dogs are welcome at Sunset, and a pet fee applies."),
         ("Does Sunset have a pool?", "A new outdoor pool is under construction and is expected to open March 15, 2027, weather permitting. Sunset has a private hot tub now. If the pool matters for your dates, please check with us before you book."),
         ("Can we use the lake from Sunset?", "Yes. Sunset sits on the same private 12-acre lake as Sunrise. Fishing is welcome, with catch and release for fish longer than 15 inches. Outside watercraft are not allowed."),
@@ -600,7 +615,7 @@ ss_q = [("How many guests does Sunset sleep?", "Sunset sleeps up to 16 guests in
 house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view deck at Sunset with lounge seating above the water", "60% 50%",
     "<em class='t-dusk'>Sunset.</em> The big, pet-friendly lake house.",
     "A 6-bedroom lakefront home for up to 16 guests, with a covered balcony, private hot tub and indoor fireplace on a private 12-acre lake near Kansas City.",
-    [("Bedrooms", "6"), ("Baths", "4"), ("Beds", "8"), ("Guests", "16"), ("Signature feature", "Dogs welcome")],
+    [("Bedrooms", "6"), ("Baths", "4"), ("Beds", "10"), ("Guests", "16"), ("Signature feature", "Dogs welcome")],
     """<h2>Built for golden hour.</h2>
 <p>Sunset is the larger of the two homes at Signature Lake Reserve in Grain Valley, Missouri. Its covered balcony looks straight down the lake, with lounge and dining seating for the whole group.</p>
 <p>The house has six bedrooms, four bathrooms, an indoor fireplace, a sound system and a private hot tub. Your dog is welcome too.</p>
@@ -612,10 +627,12 @@ house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view 
     + quote("Good spot! Family had a great time.", "Damon · Texas", "h-sunset", "Sunset"),
     ss_q,
     rental("sunset", "Sunset", "6-bedroom pet-friendly lakefront vacation rental with a covered balcony, hot tub and indoor fireplace on a private 12-acre lake in Grain Valley, Missouri. Sleeps 16.",
-           "16:00", {"@type": "BedDetails", "numberOfBeds": 8}, 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer"]),
+           "16:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "Single"}], 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer"]),
     "Sunset Lake House, Pet Friendly, Sleeps 16 | Near Kansas City",
     "Sunset is a 6-bedroom, pet-friendly lakefront rental in Grain Valley, MO with a covered balcony, hot tub and fireplace. Sleeps 16. 16 miles from Arrowhead.",
-    "Sunset, inside and out.")
+    "Sunset, inside and out.",
+    [("Primary bedroom", "1 king"), ("Main floor bedroom 1", "1 king"), ("Main floor bedroom 2", "1 full and 1 twin"), ("Main floor bedroom 3", "1 full and 1 twin"), ("Lower level bedroom 1", "1 king and 2 twins"), ("Lower level bedroom 2", "1 king")],
+    "Six bedrooms and ten beds, for up to 16 guests.")
 
 # ---------- LAKE ----------
 lake_body = f"""<header class="phero">
