@@ -33,8 +33,8 @@ GitHub Pages publishes in 1 to 2 minutes. Then:
 Quickest, with no git history changes. This rebuilds the pre-December home page while keeping every other fix:
 
 ```bash
-python3 build.py --live --classic-home
-git add index.html sitemap.xml && git commit -m "Roll back to the classic home page" && git push
+python3 build.py --live --classic
+git add -A && git commit -m "Roll back to the classic site" && git push
 ```
 
 To undo the whole launch instead:
