@@ -3,8 +3,9 @@
 # crumbs, faq_schema, WEBSITE, BUSINESS, picturize, ga4_head, LIVE, HERE ...). Writes every page and the sitemap.
 
 V2_NAV = [("sunrise/", "Sunrise"), ("sunset/", "Sunset"), ("lake/", "The Lake"), ("groups/", "Groups"),
-          ("things-to-do/", "Game days"), ("gallery/", "Gallery"), ("faq/", "FAQ & Contact")]
-FOOT_NAV = V2_NAV[:3] + [("location/", "Location")] + V2_NAV[3:] + [("policies/", "House rules")]
+          ("gallery/", "Gallery"), ("faq/", "FAQ & Contact")]
+FOOT_NAV = V2_NAV[:3] + [("location/", "Location"), ("groups/", "Groups"), ("things-to-do/", "Game days & things to do"),
+            ("gallery/", "Gallery"), ("faq/", "FAQ & Contact"), ("policies/", "House rules")]
 NT = '<span class="vh"> (opens in a new tab)</span>'
 YEAR = str(datetime.date.today().year)
 ALT = {f: a for f, a, _ in PHOTOS}
