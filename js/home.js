@@ -1,9 +1,25 @@
-/* Preview home page. The lake scene below is copied unchanged from js/site.js. */
+/* Home page (approved Dec 4 redesign). The lake scene is carried over from js/site.js, with pause, keyboard,
+   off-screen/hidden-tab suspension and WebGL context-loss handling added for launch. */
 (function(){
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ROOT=document.documentElement.dataset.root||'';
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function mixHex(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(lerp(pa>>16,pb>>16,t)),g=Math.round(lerp(pa>>8&255,pb>>8&255,t)),bl=Math.round(lerp(pa&255,pb&255,t));return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1)}
+
+/* analytics: events go to window.dataLayer (and gtag when GA4 is configured in build.py). Nothing is sent otherwise.
+   These are clicks, not bookings: a completed booking happens on Guesty and is not counted here. */
+const track=(name,params={})=>{try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:name},params)); if(typeof window.gtag==='function') window.gtag('event',name,params);}catch(e){}};
+window.slrTrack=track;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-track]'); if(a) track(a.dataset.track,{placement:a.dataset.place||'',link_url:a.href||''});});
+let lakeTouched=false; const lakeTouch=how=>{if(lakeTouched) return; lakeTouched=true; track('lake_interaction',{method:how});};
+
+/* mobile booking bar: shown after the hero, hidden over the dates section and footer */
+(function(){const bar=document.getElementById('bookbar'), hero=document.getElementById('top'); if(!bar||!hero||!('IntersectionObserver' in window)) return;
+  const st={hero:true,end:false}; const upd=()=>bar.classList.toggle('show',!st.hero&&!st.end);
+  new IntersectionObserver(e=>{st.hero=e[0].isIntersecting; upd();},{rootMargin:'0px 0px -40% 0px'}).observe(hero);
+  const ends=[document.getElementById('dates'),document.querySelector('footer.site')].filter(Boolean), on=new Set();
+  const io=new IntersectionObserver(es=>{es.forEach(x=>x.isIntersecting?on.add(x.target):on.delete(x.target)); st.end=on.size>0; upd();}); ends.forEach(el=>io.observe(el));
+})();
 
 /* nav: solid once the hero has passed; menu toggle */
 const nav=document.getElementById('nav'), hero=document.getElementById('top');
@@ -21,6 +37,11 @@ function initLake(){
   let renderer; try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});}catch(e){return}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75)); renderer.outputEncoding=THREE.sRGBEncoding;
   stage.prepend(renderer.domElement); stage.classList.remove('nofx'); fb.hidden=true;
+  const cvEl=renderer.domElement; cvEl.tabIndex=0; cvEl.setAttribute('role','img');
+  cvEl.setAttribute('aria-label','3D model of the lake with Sunrise and Sunset on the shore. Use the left and right arrow keys to turn it, up and down to tilt it.');
+  let lost=false;
+  cvEl.addEventListener('webglcontextlost',e=>{e.preventDefault(); lost=true; cvEl.hidden=true; fb.hidden=false; stage.classList.add('nofx');
+    stage.querySelectorAll('.pin').forEach(p=>p.hidden=true); const sb=document.getElementById('lakeSpin'); if(sb) sb.hidden=true;});
   const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(38,1,.1,400);
   scene.fog=new THREE.Fog(0x9ab,95,230);
   const hemi=new THREE.HemisphereLight(0xffffff,0x334433,.6); scene.add(hemi);
@@ -91,7 +112,7 @@ function initLake(){
   for(const [key,g] of [['sunrise',hSunrise],['sunset',hSunset]]){
     const el=document.createElement('div'); el.className='pin'; el.style.setProperty('--c',info[key].c);
     el.innerHTML=`<button type="button" aria-label="Show ${info[key].title}"><span class="lab">${info[key].title}</span><span class="stem"></span></button>`;
-    el.querySelector('button').addEventListener('click',()=>{select(key); target=Math.atan2(g.position.z,g.position.x)+.0001; autoSpin=false;});
+    el.querySelector('button').addEventListener('click',()=>{select(key); target=Math.atan2(g.position.z,g.position.x)+.0001; setSpin(false); lakeTouch('marker'); kick();});
     stage.appendChild(el); pins[key]={el,g};
   }
   select('sunrise');
@@ -114,23 +135,32 @@ function initLake(){
     out.textContent=`${h}:${String(mm).padStart(2,'0')} ${ap}`; tod.setAttribute('aria-valuetext',out.textContent); lab.textContent=t<.12?'Dawn':t<.4?'Morning':t>.88?'Dusk':t>.6?'Evening':'Midday';
     if(t<.3) select('sunrise'); else if(t>.7) select('sunset');
   }
-  tod.addEventListener('input',()=>setTod(tod.value/1000)); setTod(tod.value/1000);
+  tod.addEventListener('input',()=>{setTod(tod.value/1000); lakeTouch('time_slider'); kick();}); setTod(tod.value/1000);
 
   // camera orbit
   let yaw=2.2, target=yaw, pitch=.82, dist=74, autoSpin=!reduce, drag=null;
-  const cv=renderer.domElement;
-  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:target,pitch,horiz:null}; autoSpin=false;});
-  addEventListener('pointermove',e=>{if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  const cv=renderer.domElement, spinBtn=document.getElementById('lakeSpin');
+  function setSpin(on){autoSpin=on; if(spinBtn){spinBtn.textContent=on?'Pause rotation':'Resume rotation'; spinBtn.setAttribute('aria-pressed',String(!on));}}
+  if(spinBtn&&!reduce){spinBtn.hidden=false; spinBtn.addEventListener('click',()=>{setSpin(!autoSpin); lakeTouch('rotation_toggle'); kick();});}
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:target,pitch,horiz:null}; setSpin(false); lakeTouch('drag'); kick();});
+  cv.addEventListener('keydown',e=>{const k=e.key; if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)) return; e.preventDefault(); setSpin(false); lakeTouch('keyboard');
+    if(k==='ArrowLeft') target+=.18; if(k==='ArrowRight') target-=.18; if(k==='ArrowUp') pitch=clamp(pitch+.06,.3,1.1); if(k==='ArrowDown') pitch=clamp(pitch-.06,.3,1.1); kick();});
+  addEventListener('pointermove',e=>{if(!drag) return; kick(); const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
     if(drag.horiz===null && Math.hypot(dx,dy)>6) drag.horiz=Math.abs(dx)>Math.abs(dy) || e.pointerType==='mouse';
     if(drag.horiz){target=drag.yaw-dx*.006; if(e.pointerType==='mouse') pitch=clamp(drag.pitch+dy*.003,.3,1.1);}},{passive:true});
   addEventListener('pointerup',()=>{drag=null});
   addEventListener('pointercancel',()=>{drag=null});
 
-  let vis=false; new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'100px'}).observe(stage);
+  let vis=false, raf=0;
+  /* the render loop runs only while the scene is near the screen, the tab is visible and the GPU context is alive */
+  function loop(){raf=0; if(!vis||document.hidden||lost) return; frame(); raf=requestAnimationFrame(loop);}
+  function kick(){if(!raf&&vis&&!document.hidden&&!lost) raf=requestAnimationFrame(loop);}
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting; kick();},{rootMargin:'100px'}).observe(stage);
+  document.addEventListener('visibilitychange',kick);
   const v3=new THREE.Vector3(); let t0=performance.now();
   function size(){const w=stage.clientWidth,h=stage.clientHeight; if(cv.width!==Math.round(w*renderer.getPixelRatio())||cv.height!==Math.round(h*renderer.getPixelRatio())){renderer.setSize(w,h,false); cam.aspect=w/h; cam.fov=w<600?54:36; cam.updateProjectionMatrix();}}
   function frame(){
-    requestAnimationFrame(frame); if(!vis) return; size();
+    size();
     const time=(performance.now()-t0)/1000;
     if(autoSpin) target+=.0016; yaw+=(target-yaw)*.06;
     cam.position.set(Math.cos(yaw)*dist*Math.cos(pitch), Math.sin(pitch)*dist, Math.sin(yaw)*dist*Math.cos(pitch)); cam.lookAt(0,0,0);
@@ -139,10 +169,10 @@ function initLake(){
     const w=stage.clientWidth,h=stage.clientHeight;
     for(const k in pins){const {el,g}=pins[k]; v3.copy(g.position); v3.y+=5.4; v3.project(cam); const on=v3.z<1; el.style.display=on?'':'none'; el.style.transform=`translate(${((v3.x+1)/2*w).toFixed(1)}px,${((1-v3.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`;}
   }
-  frame();
+  kick();
 }
 (function(){const st=document.getElementById('lakeStage'); if(!st) return;
-  const load=()=>{const s=document.createElement('script'); s.src=ROOT+'js/three.min.js'; s.onload=initLake; document.head.appendChild(s);};
+  const load=()=>{const s=document.createElement('script'); s.src=ROOT+'js/three.min.js'; s.onload=initLake; s.onerror=()=>{}; /* the photo fallback simply stays */ document.head.appendChild(s);};
   if('IntersectionObserver' in window) new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting) return; o.disconnect(); load();},{rootMargin:'700px'}).observe(st); else load();
 })();
 })();

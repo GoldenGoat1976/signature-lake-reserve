@@ -14,6 +14,8 @@ if 'name="robots"' not in SRC:  # keep the design source out of search results
     SRC = SRC.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
     SRC_FILE.write_text(SRC, encoding="utf8")
 LIVE = "--live" in sys.argv
+CLASSIC_HOME = "--classic-home" in sys.argv  # rollback switch: rebuilds the pre-December home page (see ROLLBACK.md)
+GA4_ID = ""  # Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX". Empty = no analytics loads. Never commit a made-up ID.
 DOMAIN = "https://www.signaturelake-reserve.com"
 BASE = "/" if LIVE else "/signature-lake-reserve/"
 PHONE, TEL = "(202) 276-7014", "+12022767014"
@@ -531,9 +533,98 @@ lake_home = lake_home[:i] + '<p style="margin-top:28px;display:flex;flex-wrap:wr
 home = "\n".join([hero, FACTS, houses, lake_home, S["reviews"],
                   '<div style="height:clamp(72px,10vw,140px)"></div>',
                   cta("Pick your dates. The lake is waiting.", "Check live availability and book direct, or ask us about taking both homes for your group.")])
-urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reserve",
-     "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO. Heated pool, hot tubs, fishing dock. Sleeps 30. 16 miles to Arrowhead.",
-     home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
+HOME_TITLE = "Lake House Rentals Near Kansas City | Signature Lake Reserve"
+HOME_DESC = "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO, near Kansas City. Heated pool, hot tubs, sleeps 30. Book direct."
+
+def webp_for(rel):
+    """Writes a WebP twin next to a JPG (only when missing or older)."""
+    src = HERE / rel
+    dst = src.with_suffix(".webp")
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        Image.open(src).convert("RGB").save(dst, "WEBP", quality=72, method=6)
+
+def picturize(body, root):
+    """Wraps each JPG <img> in a <picture> with a WebP source, keeping the JPG as the fallback."""
+    def rep(m):
+        tag = m.group(0)
+        srcset = re.search(r'srcset="([^"]+)"', tag)
+        sizes = re.search(r'sizes="([^"]+)"', tag)
+        ss = srcset.group(1) if srcset else re.search(r'\bsrc="([^"]+)"', tag).group(1)
+        for u in re.findall(r'(\S+?\.jpg)', ss):
+            webp_for(u[len(root):])
+        sz = f' sizes="{sizes.group(1)}"' if sizes else ""
+        return f'<picture><source type="image/webp" srcset="{ss.replace(".jpg", ".webp")}"{sz}>{tag}</picture>'
+    return re.sub(r'<img\b[^>]*\.jpg"[^>]*>', rep, body)
+
+def ga4_head():
+    if not (GA4_ID and LIVE):
+        return ""
+    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>\n'
+            "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());"
+            f"gtag('config','{GA4_ID}',{{linker:{{domains:['signaturelakereserve.guestybookings.com']}}}});</script>\n")
+
+def home_page(out, root, index=True, preview=False):
+    """The redesigned home page (approved Dec 4). Body lives in _source/home.html; head and SEO are generated here."""
+    body = (HERE / "_source" / "home.html").read_text(encoding="utf8")
+    note = ' This is a review copy for partners; <a href="../">the live home page is here</a>.' if preview else ""
+    for k, v in {"{root}": root, "{home}": root or "./", "{book_sunrise}": BOOK["sunrise"], "{book_sunset}": BOOK["sunset"],
+                 "{tel}": TEL, "{phone}": PHONE, "{year}": str(datetime.date.today().year), "{preview_note}": note}.items():
+        body = body.replace(k, v)
+    assert "{" not in re.sub(r"<style.*?</style>|style=\"[^\"]*\"", "", body, flags=re.S), "unfilled placeholder in home.html"
+    body = picturize(body, root)
+    robots = "index,follow,max-image-preview:large" if (LIVE and index) else "noindex,nofollow"
+    title = HOME_TITLE if not preview else "Preview: " + HOME_TITLE
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [WEBSITE, BUSINESS]}, ensure_ascii=False)
+    doc = f"""<!doctype html>
+<html lang="en" data-root="{root}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{htmllib.escape(title)}</title>
+<meta name="description" content="{HOME_DESC}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{DOMAIN}/">
+<meta name="theme-color" content="#f4efe6">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Signature Lake Reserve">
+<meta property="og:url" content="{DOMAIN}/">
+<meta property="og:title" content="{htmllib.escape(HOME_TITLE)}">
+<meta property="og:description" content="{HOME_DESC}">
+<meta property="og:image" content="{DOMAIN}/p/og-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Morning sun over the private lake from the patio lounge at Sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{htmllib.escape(HOME_TITLE)}">
+<meta name="twitter:description" content="{HOME_DESC}">
+<meta name="twitter:image" content="{DOMAIN}/p/og-home.jpg">
+<link rel="icon" href="{root}favicon.ico" sizes="48x48">
+<link rel="icon" href="{root}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="{root}fonts/libre-caslon-display-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="{root}fonts/hanken-grotesk-latin-wght-normal.woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" imagesrcset="{root}p/t/ss-patio-sun.webp 900w, {root}p/ss-patio-sun.webp 1620w" imagesizes="100vw" fetchpriority="high">
+<style>{(HERE / "css" / "home.css").read_text(encoding="utf8").replace("url(../fonts/", "url(" + root + "fonts/")}</style>
+<script type="application/ld+json">{ld}</script>
+{ga4_head() if (index and not preview) else ""}</head>
+<body>
+{body}
+<script src="{root}js/home.js" defer></script>
+</body>
+</html>
+"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(doc, encoding="utf8")
+    return f"{DOMAIN}/"
+
+if CLASSIC_HOME:
+    urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reserve",
+         "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO. Heated pool, hot tubs, fishing dock. Sleeps 30. 16 miles to Arrowhead.",
+         home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
+else:
+    urls.append(home_page(HERE / "index.html", ""))
+home_page(HERE / "preview" / "index.html", "../", index=False, preview=True)
 
 # ---------- HOUSE PAGES ----------
 def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about, amenities, facts, quotes, qas, schema_obj, title, desc, photos_h2, rooms, rooms_sub, rooms_note=""):
