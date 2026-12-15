@@ -14,9 +14,11 @@ if 'name="robots"' not in SRC:  # keep the design source out of search results
     SRC = SRC.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
     SRC_FILE.write_text(SRC, encoding="utf8")
 LIVE = "--live" in sys.argv
+CLASSIC = "--classic" in sys.argv  # rollback switch: rebuilds the whole pre-launch site (see ROLLBACK.md)
+GA4_ID = ""  # Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX". Empty = no analytics loads. Never commit a made-up ID.
 DOMAIN = "https://www.signaturelake-reserve.com"
 BASE = "/" if LIVE else "/signature-lake-reserve/"
-PHONE, TEL = "(202) 276-7014", "+12022767014"
+PHONE, TEL = "(816) 304-1071", "+18163041071"
 EMAIL = "schermatt@gmail.com"
 BOOK = {
     "sunrise": "https://signaturelakereserve.guestybookings.com/en/properties/6ae16d256dc53d005a17af46",
@@ -473,7 +475,7 @@ def feat(name, value=True):
 BUSINESS = {"@type": "LodgingBusiness", "@id": f"{DOMAIN}/#business", "name": "Signature Lake Reserve", "url": f"{DOMAIN}/",
             "description": "Two lakefront vacation homes, Sunrise and Sunset, on a private stocked 12-acre lake in Grain Valley, Missouri, 16 miles from Arrowhead and Kauffman stadiums.",
             "image": [f"{DOMAIN}/p/og-home.jpg", f"{DOMAIN}/p/sr-aerial-pool.jpg", f"{DOMAIN}/p/ss-deck-lounge.jpg"],
-            "telephone": "+1-202-276-7014", "email": EMAIL, "address": ADDRESS, "geo": GEO, "checkoutTime": "11:00",
+            "telephone": "+1-816-304-1071", "email": EMAIL, "address": ADDRESS, "geo": GEO, "checkoutTime": "11:00",
             "amenityFeature": [feat("Private stocked 12-acre lake"), feat("Hot tub at each home")],
             "containsPlace": [{"@id": f"{DOMAIN}/sunrise/#rental"}, {"@id": f"{DOMAIN}/sunset/#rental"}]}
 WEBSITE = {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "url": f"{DOMAIN}/", "name": "Signature Lake Reserve", "publisher": {"@id": f"{DOMAIN}/#business"}}
@@ -487,7 +489,7 @@ def rental(key, name, desc, checkin, beds, rooms, baths, guests, pets, feats):
     imgs = [(f if f.startswith("http") else f"{DOMAIN}/p/{f}.jpg") for f, _, tags in PHOTOS if key in tags.split() and "concept" not in tags]
     return {"@type": "VacationRental", "@id": f"{DOMAIN}/{key}/#rental", "additionalType": "House", "identifier": f"slr-{key}",
             "name": f"{name} at Signature Lake Reserve", "url": f"{DOMAIN}/{key}/", "description": desc, "image": imgs,
-            "address": addr(STREET[key]), "geo": GEO, "telephone": "+1-202-276-7014", "checkinTime": checkin, "checkoutTime": "11:00",
+            "address": addr(STREET[key]), "geo": GEO, "telephone": "+1-816-304-1071", "checkinTime": checkin, "checkoutTime": "11:00",
             "brand": {"@type": "Brand", "name": "Signature Lake Reserve"}, "knowsLanguage": "en-US",
             "containedInPlace": {"@id": f"{DOMAIN}/#business"},
             "containsPlace": {"@type": "Accommodation", "additionalType": "EntirePlace", "numberOfBedrooms": rooms, "numberOfBathroomsTotal": baths,
@@ -531,9 +533,41 @@ lake_home = lake_home[:i] + '<p style="margin-top:28px;display:flex;flex-wrap:wr
 home = "\n".join([hero, FACTS, houses, lake_home, S["reviews"],
                   '<div style="height:clamp(72px,10vw,140px)"></div>',
                   cta("Pick your dates. The lake is waiting.", "Check live availability and book direct, or ask us about taking both homes for your group.")])
-urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reserve",
-     "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO. Heated pool, hot tubs, fishing dock. Sleeps 30. 16 miles to Arrowhead.",
-     home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
+HOME_TITLE = "Lake House Rentals Near Kansas City | Signature Lake Reserve"
+HOME_DESC = "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO, near Kansas City. Heated pool, hot tubs, sleeps 30. Book direct."
+
+def webp_for(rel):
+    """Writes a WebP twin next to a JPG (only when missing or older)."""
+    src = HERE / rel
+    dst = src.with_suffix(".webp")
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        Image.open(src).convert("RGB").save(dst, "WEBP", quality=72, method=6)
+
+def picturize(body, root):
+    """Wraps each JPG <img> in a <picture> with a WebP source, keeping the JPG as the fallback."""
+    def rep(m):
+        tag = m.group(0)
+        srcset = re.search(r'srcset="([^"]+)"', tag)
+        sizes = re.search(r'sizes="([^"]+)"', tag)
+        ss = srcset.group(1) if srcset else re.search(r'\bsrc="([^"]+)"', tag).group(1)
+        for u in re.findall(r'(\S+?\.jpg)', ss):
+            webp_for(u[len(root):])
+        sz = f' sizes="{sizes.group(1)}"' if sizes else ""
+        return f'<picture><source type="image/webp" srcset="{ss.replace(".jpg", ".webp")}"{sz}>{tag}</picture>'
+    return re.sub(r'<img\b[^>]*\.jpg"[^>]*>', rep, body)
+
+def ga4_head():
+    if not (GA4_ID and LIVE):
+        return ""
+    return (f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA4_ID}"></script>\n'
+            "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());"
+            f"gtag('config','{GA4_ID}',{{linker:{{domains:['signaturelakereserve.guestybookings.com']}}}});</script>\n")
+
+if CLASSIC:
+    urls.append(page("", "Lake House Rentals Near Kansas City | Signature Lake Reserve",
+         "Two lakefront vacation homes on a private, stocked 12-acre lake in Grain Valley, MO. Heated pool, hot tubs, fishing dock. Sleeps 30. 16 miles to Arrowhead.",
+         home, [WEBSITE, BUSINESS], preload="p/ss-patio-sun.jpg"))
+
 
 # ---------- HOUSE PAGES ----------
 def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about, amenities, facts, quotes, qas, schema_obj, title, desc, photos_h2, rooms, rooms_sub, rooms_note=""):
@@ -578,6 +612,12 @@ def house_page(key, name, tone, hero_img, hero_alt, pos, h1, lede, specs, about,
 {cta(f"Book {name}, or take both homes.", "Sunrise and Sunset together sleep up to 30 across 11 bedrooms, with the whole lake to yourselves.")}"""
     urls.append(page(f"{key}/", title, desc, body, [schema_obj, crumbs(name, f"{key}/"), faq_schema(qas)], og=f"og-{key}", preload=f"p/{hero_img}.jpg", tone=tone))
 
+HOUSE = {}
+_house_page_classic = house_page
+def house_page(*a, **k):
+    HOUSE[a[0]] = a
+    _house_page_classic(*a, **k)
+
 sr_q = [("How many guests does Sunrise sleep?", "Sunrise sleeps up to 14 guests in 5 bedrooms with 7 beds and 3.5 bathrooms. There are three king bedrooms, including the primary, and two upstairs rooms that each have a full and a twin. A queen inflatable bed is also available."),
         ("Is the pool at Sunrise heated?", "Yes. Sunrise has a heated outdoor pool and a private hot tub beside the lake."),
         ("Can we fish from Sunrise?", "Yes. Sunrise has its own dock on the private 12-acre lake. Guests catch bass and crappie. Please release any fish longer than 15 inches."),
@@ -592,7 +632,7 @@ house_page("sunrise", "Sunrise", "dawn", "sr-aerial-pool", "Aerial view of Sunri
 <p>Inside there are five bedrooms, a great room with a stone fireplace, a full kitchen, a theater room, a bar and a home gym. Mornings start on the dock as the sun comes up over the water.</p>
 <p>The house suits family reunions, group getaways and game weekends. Kids and infants are welcome. Bringing a dog? <a href="{root}sunset/">Sunset, the pet-friendly house</a>, is on the same lake.</p>""",
     ["Heated outdoor pool", "Private hot tub", "Fishing dock on the lake", "Fire pit lounge", "Covered patio", "Outdoor bar and grill", "Theater room", "Indoor bar", "Home gym", "Stone fireplace", "Full kitchen and coffee maker", "Washer and dryer", "WiFi and workspace", "Air conditioning and heating", "Garage"],
-    [("Address", "30107 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "5"), ("Bathrooms", "3.5"), ("Children", "Kids and infants welcome"), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
+    [("Address", "30107 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "3 PM"), ("Check-out", "11 AM"), ("Sleeps", "14 guests"), ("Bedrooms", "5"), ("Bathrooms", "3.5"), ("Children", "Kids and infants welcome. An adult must supervise children at all times, especially near the lake, dock, pool and hot tub."), ("Pets", "Not allowed"), ("Smoking", "Not allowed"), ("Parties and events", "Not allowed")],
     quote("The heated pool was such a hit even in October!", "Courtney · Airbnb · Oct 2026", "h-sunrise", "Sunrise")
     + quote("One of the highlights was fishing right from the dock. We had so much fun and caught several bass and crappie!", "Stacey · Airbnb · Sep 2026", "h-sunrise", "Sunrise")
     + quote("The outdoor space felt like our own private resort, with a pool, hot tub, full grill, bar, and plenty of room to enjoy.", "Emalee · Airbnb · Aug 2026", "h-sunrise", "Sunrise"),
@@ -621,13 +661,13 @@ house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view 
 <p>The house has six bedrooms, four bathrooms, an indoor fireplace, a sound system and a private hot tub. Your dog is welcome too.</p>
 <p>A new outdoor pool is under construction and is expected to open March 15, 2027. Want a pool now? <a href="{root}sunrise/">Sunrise has the heated pool</a>.</p>""",
     ["Covered lake-view balcony", "Covered patio lounge by the hot tub", "Private hot tub", "Pet friendly", "Indoor fireplace", "Sound system", "Full kitchen with dishwasher", "Washer and dryer", "Workspace", "Private stocked lake"],
-    [("Address", "30301 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
+    [("Address", "30301 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Children", "Kids and infants welcome. An adult must supervise children at all times, especially near the lake, hot tub and balcony."), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
     quote("Such a great stay for me and my friends. A beautiful view, everything was so cozy and welcoming, and very pet friendly with dog bowls ready.", "Beverly · Colorado", "h-sunset", "Sunset")
     + quote("Place was very beautiful inside and out!", "Wayne · Nebraska", "h-sunset", "Sunset")
     + quote("Good spot! Family had a great time.", "Damon · Texas", "h-sunset", "Sunset"),
     ss_q,
     rental("sunset", "Sunset", "6-bedroom pet-friendly lakefront vacation rental with a covered balcony, hot tub and indoor fireplace on a private 12-acre lake in Grain Valley, Missouri. Sleeps 16.",
-           "16:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "Single"}], 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer"]),
+           "16:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "Single"}], 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer", "childFriendly"]),
     "Sunset Lake House, Pet Friendly, Sleeps 16 | Near Kansas City",
     "Sunset is a 6-bedroom, pet-friendly lakefront rental in Grain Valley, MO with a covered balcony, hot tub and fireplace. Sleeps 16. 16 miles from Arrowhead.",
     "Sunset, inside and out.",
@@ -743,4 +783,6 @@ today = datetime.date.today().isoformat()
 (HERE / ".nojekyll").write_text("")
 if LIVE:
     (HERE / "CNAME").write_text("www.signaturelake-reserve.com\n")
+if not CLASSIC:
+    exec(compile((HERE / "_source" / "site_v2.py").read_text(encoding="utf8"), "site_v2.py", "exec"))
 print("built", len(urls), "pages;", "LIVE" if LIVE else "STAGING (noindex)")
