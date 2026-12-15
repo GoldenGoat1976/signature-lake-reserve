@@ -499,6 +499,30 @@ section.pair{padding-top:0}
 .lake+.days{padding-top:0}
 .gallery .open{position:absolute;inset:0;z-index:2;width:100%;background:none;border:0;cursor:zoom-in}
 .gallery .open:focus-visible{outline:2px solid var(--dusk-ink);outline-offset:3px}
+
+/* ---------- motion (all of it switches off under reduced motion) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* hero: a slow, cinematic push-in, then the title rises */
+  .hero.page .hero-img{animation:push 14s cubic-bezier(.2,.6,.2,1) both}
+  @keyframes push{from{transform:scale(1.12)}to{transform:scale(1.0)}}
+  .hero.page h1{animation:rise 1.2s var(--ease) .15s both}
+  .hero.page .crumbs{animation:fade 1s var(--ease) both}
+  /* staggered entrances for lists, grids and photo sets */
+  .st{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+  .st.in{opacity:1;transform:none}
+  .mosaic figure.st,.gallery figure.st,.strip figure.st{transform:translateY(40px) scale(.97)}
+  .mosaic figure.st.in,.gallery figure.st.in,.strip figure.st.in{transform:none}
+  /* photos inside wide bands drift slightly as you scroll */
+  .plx{overflow:hidden}
+  .plx img{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
+  /* headings draw a hairline under themselves when they arrive */
+  .block-head h2{position:relative}
+  .block-head h2::after{content:"";position:absolute;left:0;bottom:-14px;height:1px;width:64px;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .3s}
+  .block-head.rv:not(.pre) h2::after{transform:scaleX(1)}
+  /* buttons lift */
+  .btn{transition:transform .35s var(--ease),box-shadow .35s var(--ease),background-color .3s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(10,25,22,.55)}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.signaturelake-reserve.com/"}, {"@type": "ListItem", "position": 2, "name": "FAQ & Contact", "item": "https://www.signaturelake-reserve.com/faq/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where exactly is Signature Lake Reserve?", "acceptedAnswer": {"@type": "Answer", "text": "On East Argo Road in Grain Valley, Missouri, just east of Kansas City. Both homes are on the same private 12-acre lake, about 16 miles from Arrowhead and Kauffman stadiums."}}, {"@type": "Question", "name": "How many guests can stay?", "acceptedAnswer": {"@type": "Answer", "text": "Sunrise sleeps 14 in 5 bedrooms. Sunset sleeps 16 in 6 bedrooms. Booked together, the two homes sleep up to 30 across 11 bedrooms."}}, {"@type": "Question", "name": "What are check-in and check-out times?", "acceptedAnswer": {"@type": "Answer", "text": "Sunrise checks in at 3 PM and Sunset at 4 PM. Both check out at 11 AM."}}, {"@type": "Question", "name": "Can I bring my dog?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, at Sunset, which is pet friendly. A pet fee applies. Sunrise does not allow pets."}}, {"@type": "Question", "name": "Can we fish and use the lake?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Fishing is welcome; please catch and release any fish longer than 15 inches. You're welcome to use the lake, but outside watercraft aren't allowed."}}, {"@type": "Question", "name": "Do both houses have a pool and hot tub?", "acceptedAnswer": {"@type": "Answer", "text": "Both homes have a private hot tub. Sunrise has a heated outdoor pool. Sunset's new pool is expected to open March 15, 2027, weather permitting. If the pool matters for your dates, please check with us before you book."}}, {"@type": "Question", "name": "Are parties or events allowed?", "acceptedAnswer": {"@type": "Answer", "text": "Sunrise does not allow parties or events. For Sunset, or for a group booking both homes, please ask us before you book."}}, {"@type": "Question", "name": "Can I book directly on this site?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose a house and select \"Book\" to check live availability and book directly."}}, {"@type": "Question", "name": "Where can I read the house rules and cancellation policy?", "acceptedAnswer": {"@type": "Answer", "text": "On the house rules page. The cancellation policy for your dates is also shown on the booking page before you pay."}}]}]}</script>
 </head>

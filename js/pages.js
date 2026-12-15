@@ -9,6 +9,32 @@ if(!reduce&&'IntersectionObserver' in window){
   document.querySelectorAll('.rv').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('pre');io.observe(el);}});
 }
 
+/* ---------- motion ---------- */
+if(!reduce&&'IntersectionObserver' in window){
+  /* staggered entrances */
+  const groups=['.mosaic','.gallery','.features','.rooms','.steps','.route','.notes','.q-row','.strip','.stats','.faq-list','.pair','.reach'];
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target);}}),{rootMargin:'0px 0px -6% 0px'});
+  groups.forEach(sel=>document.querySelectorAll(sel).forEach(g=>{
+    g.classList.remove('rv','pre');
+    [...g.children].forEach((c,i)=>{if(c.getBoundingClientRect().top<innerHeight*0.9) return; c.classList.add('st'); c.style.setProperty('--i',Math.min(i%9,8)); io2.observe(c);});
+  }));
+  /* count the big numbers up */
+  const nums=[...document.querySelectorAll('.stats b, .route b')].filter(b=>/^~?\d+(\.\d+)?$/.test(b.firstChild&&b.firstChild.nodeType===3?b.firstChild.textContent.trim():''));
+  const io3=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting) return; io3.unobserve(e.target);
+    const node=e.target.firstChild, raw=node.textContent.trim(), pre=raw.startsWith('~')?'~':'', end=parseFloat(raw.replace('~','')), dec=(raw.split('.')[1]||'').length, t0=performance.now(), dur=1400;
+    const step=now=>{const k=Math.min(1,(now-t0)/dur), v=end*(1-Math.pow(1-k,3)); node.textContent=pre+v.toFixed(dec); if(k<1) requestAnimationFrame(step); else node.textContent=raw;};
+    node.textContent=pre+(0).toFixed(dec); requestAnimationFrame(step);}),{threshold:.4});
+  nums.forEach(b=>io3.observe(b));
+  /* gentle parallax on wide photo bands */
+  const bands=[...document.querySelectorAll('.bleed, .split-band figure, .other figure, .story-photo, .dates')].filter(el=>el.querySelector('img'));
+  bands.forEach(b=>b.classList.add('plx'));
+  let ticking=false, vis=new Set();
+  const io4=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)));
+  bands.forEach(b=>io4.observe(b));
+  const upd=()=>{ticking=false; vis.forEach(b=>{const r=b.getBoundingClientRect(); const p=(r.top+r.height/2-innerHeight/2)/(innerHeight+r.height); b.style.setProperty('--py',(p*-60).toFixed(1)+'px');});};
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd);}},{passive:true}); upd();
+}
+
 /* photo viewer across every photo grid on the page */
 const lb=document.getElementById('lb');
 if(lb){

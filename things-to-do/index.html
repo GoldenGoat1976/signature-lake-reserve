@@ -499,6 +499,30 @@ section.pair{padding-top:0}
 .lake+.days{padding-top:0}
 .gallery .open{position:absolute;inset:0;z-index:2;width:100%;background:none;border:0;cursor:zoom-in}
 .gallery .open:focus-visible{outline:2px solid var(--dusk-ink);outline-offset:3px}
+
+/* ---------- motion (all of it switches off under reduced motion) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* hero: a slow, cinematic push-in, then the title rises */
+  .hero.page .hero-img{animation:push 14s cubic-bezier(.2,.6,.2,1) both}
+  @keyframes push{from{transform:scale(1.12)}to{transform:scale(1.0)}}
+  .hero.page h1{animation:rise 1.2s var(--ease) .15s both}
+  .hero.page .crumbs{animation:fade 1s var(--ease) both}
+  /* staggered entrances for lists, grids and photo sets */
+  .st{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+  .st.in{opacity:1;transform:none}
+  .mosaic figure.st,.gallery figure.st,.strip figure.st{transform:translateY(40px) scale(.97)}
+  .mosaic figure.st.in,.gallery figure.st.in,.strip figure.st.in{transform:none}
+  /* photos inside wide bands drift slightly as you scroll */
+  .plx{overflow:hidden}
+  .plx img{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
+  /* headings draw a hairline under themselves when they arrive */
+  .block-head h2{position:relative}
+  .block-head h2::after{content:"";position:absolute;left:0;bottom:-14px;height:1px;width:64px;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .3s}
+  .block-head.rv:not(.pre) h2::after{transform:scaleX(1)}
+  /* buttons lift */
+  .btn{transition:transform .35s var(--ease),box-shadow .35s var(--ease),background-color .3s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(10,25,22,.55)}
+}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.signaturelake-reserve.com/"}, {"@type": "ListItem", "position": 2, "name": "Game days and things to do", "item": "https://www.signaturelake-reserve.com/things-to-do/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How far is Signature Lake Reserve from Arrowhead Stadium?", "acceptedAnswer": {"@type": "Answer", "text": "About 16 miles. GEHA Field at Arrowhead and Kauffman Stadium share the Truman Sports Complex."}}, {"@type": "Question", "name": "Is it a good base for a Chiefs game weekend?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both homes sleep a big group (up to 30 together), with hot tubs, a heated pool and a private lake to come back to after the game."}}, {"@type": "Question", "name": "How far is downtown Kansas City?", "acceptedAnswer": {"@type": "Answer", "text": "Roughly 25 miles, including the Power & Light District and the Crossroads."}}]}]}</script>
 </head>
