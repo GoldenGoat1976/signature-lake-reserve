@@ -337,7 +337,7 @@ chrome("location/", "Vacation Rental Near Arrowhead Stadium | Signature Lake Res
 # ---------------- GROUPS (new) ----------------
 compare = [("Bedrooms", "5", "6", "11"), ("Beds", "7", "10", "17"), ("Bathrooms", "3.5", "4", "7.5"), ("Sleeps", "14", "16", "30"),
            ("Hot tub", "Yes", "Yes", "Two"), ("Pool", "Heated outdoor pool", "Expected March 15, 2027", "Heated pool at Sunrise"),
-           ("Kids", "Welcome", "Welcome", "Welcome at both"), ("Pets", "Not allowed", "Dogs welcome, pet fee", "Dogs at Sunset"), ("Check-in", "3 PM", "4 PM", "")]
+           ("Kids", "Welcome, with adult supervision", "Welcome, with adult supervision", "Welcome at both"), ("Pets", "Not allowed", "Dogs welcome, pet fee", "Dogs at Sunset"), ("Check-in", "3 PM", "4 PM", "")]
 cmp_rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in compare)
 grp_q = [("How many people can stay if we book both homes?", "Up to 30 guests: Sunrise sleeps 14 in 5 bedrooms and Sunset sleeps 16 in 6 bedrooms, for 11 bedrooms and 17 beds in all."),
          ("How do we book both homes for the same dates?", "Book Sunrise and Sunset separately for the same dates on our booking pages, or contact us and we'll help line up both homes for your group."),
@@ -369,7 +369,7 @@ grp_body = f"""{hero("sr-aerial-pool", "Book both homes, and the whole lake is y
   <ol class="steps rv">
     <li><b>Check both calendars.</b> Open <a href="{BOOK['sunrise']}" target="_blank" rel="noopener" data-track="book_sunrise_click" data-place="groups_steps">Sunrise{NT}</a> and <a href="{BOOK['sunset']}" target="_blank" rel="noopener" data-track="book_sunset_click" data-place="groups_steps">Sunset{NT}</a> for the same dates.</li>
     <li><b>Book each house.</b> Reserve both directly, or <a href="{{root}}faq/#contact" data-track="book_both_inquiry" data-place="groups_steps">contact us</a> and we'll help you line up both homes.</li>
-    <li><b>Split the group.</b> Kids are welcome at both homes. Anyone bringing a dog stays at Sunset.</li>
+    <li><b>Split the group.</b> Kids are welcome at both homes, with an adult watching them near the water. Anyone bringing a dog stays at Sunset.</li>
   </ol>
 </section>
 
@@ -433,13 +433,13 @@ chrome("things-to-do/", "Chiefs & Royals Game Weekend Lake Rental | Things to Do
        ttd_body, [crumbs("Game days and things to do", "things-to-do/"), faq_schema(ttd_q)], og="og-lake", hero_img="ss-balcony")
 
 # ---------------- POLICIES (new) ----------------
-pol_sr = [("Check-in / check-out", "3 PM / 11 AM"), ("Maximum guests", "14"), ("Children", "Kids and infants welcome"),
+pol_sr = [("Check-in / check-out", "3 PM / 11 AM"), ("Maximum guests", "14"), ("Children", "Kids and infants welcome. An adult must supervise children at all times, especially near the lake, dock, pool and hot tub."),
           ("Pets", "Not allowed"), ("Smoking and vaping", "Not allowed"), ("Parties and events", "Not allowed")]
-pol_ss = [("Check-in / check-out", "4 PM / 11 AM"), ("Maximum guests", "16"), ("Children", "Kids and infants welcome"), ("Pets", "Dogs welcome; a pet fee applies"),
+pol_ss = [("Check-in / check-out", "4 PM / 11 AM"), ("Maximum guests", "16"), ("Children", "Kids and infants welcome. An adult must supervise children at all times, especially near the lake, hot tub and balcony."), ("Pets", "Dogs welcome; a pet fee applies"),
           ("Smoking and vaping", "Not allowed inside"), ("Parties and events", "Please ask us before you book"),
           ("Pool", "Expected to open March 15, 2027, weather permitting. If the pool matters for your dates, please check with us first.")]
 pol_lake = [("Fishing", "Welcome. Please catch and release any fish longer than 15 inches."), ("Watercraft", "Use of the lake is allowed, but outside watercraft are not."),
-            ("Lake access", "Private to guests of Sunrise and Sunset.")]
+            ("Lake access", "Private to guests of Sunrise and Sunset."), ("Water safety", "There is no lifeguard. Children must be supervised by an adult at all times on the dock, along the shore and in the pool and hot tubs.")]
 pol_book = [("Cancellation", "The cancellation policy for your dates is shown on the booking page before you pay. Please read it there before you confirm."),
             ("Fees and taxes", "Your nightly rate, cleaning fee, any pet fee and taxes are itemized on the booking page before you pay."),
             ("Questions", f'Call <a href="tel:{TEL}" data-track="phone_click" data-place="policies">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a> and we\'ll help.')]
@@ -536,7 +536,7 @@ sm.append("</urlset>")
 > Two lakefront vacation rental homes, Sunrise and Sunset, on a private, stocked 12-acre lake in Grain Valley, Missouri, about 16 miles from Arrowhead and Kauffman stadiums and roughly 25 miles from downtown Kansas City. Together they sleep up to 30 guests in 11 bedrooms. Book direct on this site.
 
 - Sunrise: 5 bedrooms, 7 beds, 3.5 baths, sleeps 14. Heated outdoor pool, hot tub, fishing dock, theater room, gym. No pets. Check-in 3 PM, check-out 11 AM. Address: 30107 E Argo Rd, Grain Valley, MO 64029.
-- Sunset: 6 bedrooms, 10 beds, 4 baths, sleeps 16. Covered lake-view balcony, hot tub, fireplace. Kids and dogs welcome (pet fee). New pool expected March 15, 2027. Check-in 4 PM, check-out 11 AM. Address: 30301 E Argo Rd, Grain Valley, MO 64029.
+- Sunset: 6 bedrooms, 10 beds, 4 baths, sleeps 16. Covered lake-view balcony, hot tub, fireplace. Kids (with adult supervision) and dogs (pet fee) welcome. New pool expected March 15, 2027. Check-in 4 PM, check-out 11 AM. Address: 30301 E Argo Rd, Grain Valley, MO 64029.
 - The lake: private to guests; fishing for bass and crappie (catch and release over 15 inches); no outside watercraft.
 - Contact: {PHONE}, {EMAIL}
 
