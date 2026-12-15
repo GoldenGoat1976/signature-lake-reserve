@@ -661,13 +661,13 @@ house_page("sunset", "Sunset", "dusk", "ss-deck-lounge", "The covered lake-view 
 <p>The house has six bedrooms, four bathrooms, an indoor fireplace, a sound system and a private hot tub. Your dog is welcome too.</p>
 <p>A new outdoor pool is under construction and is expected to open March 15, 2027. Want a pool now? <a href="{root}sunrise/">Sunrise has the heated pool</a>.</p>""",
     ["Covered lake-view balcony", "Covered patio lounge by the hot tub", "Private hot tub", "Pet friendly", "Indoor fireplace", "Sound system", "Full kitchen with dishwasher", "Washer and dryer", "Workspace", "Private stocked lake"],
-    [("Address", "30301 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
+    [("Address", "30301 E Argo Rd, Grain Valley, MO 64029"), ("Check-in", "4 PM"), ("Check-out", "11 AM"), ("Sleeps", "16 guests"), ("Bedrooms", "6"), ("Bathrooms", "4"), ("Children", "Kids and infants welcome"), ("Pets", "Dogs welcome, pet fee applies"), ("Pool", "Expected March 15, 2027")],
     quote("Such a great stay for me and my friends. A beautiful view, everything was so cozy and welcoming, and very pet friendly with dog bowls ready.", "Beverly · Colorado", "h-sunset", "Sunset")
     + quote("Place was very beautiful inside and out!", "Wayne · Nebraska", "h-sunset", "Sunset")
     + quote("Good spot! Family had a great time.", "Damon · Texas", "h-sunset", "Sunset"),
     ss_q,
     rental("sunset", "Sunset", "6-bedroom pet-friendly lakefront vacation rental with a covered balcony, hot tub and indoor fireplace on a private 12-acre lake in Grain Valley, Missouri. Sleeps 16.",
-           "16:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "Single"}], 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer"]),
+           "16:00", [{"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "King"}, {"@type": "BedDetails", "numberOfBeds": 2, "typeOfBed": "Full"}, {"@type": "BedDetails", "numberOfBeds": 4, "typeOfBed": "Single"}], 6, 4, 16, True, ["hotTub", "balcony", "fireplace", "kitchen", "washerDryer", "childFriendly"]),
     "Sunset Lake House, Pet Friendly, Sleeps 16 | Near Kansas City",
     "Sunset is a 6-bedroom, pet-friendly lakefront rental in Grain Valley, MO with a covered balcony, hot tub and fireplace. Sleeps 16. 16 miles from Arrowhead.",
     "Sunset, inside and out.",
