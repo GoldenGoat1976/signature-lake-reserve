@@ -18,7 +18,7 @@ CLASSIC = "--classic" in sys.argv  # rollback switch: rebuilds the whole pre-lau
 GA4_ID = ""  # Google Analytics 4 measurement ID, e.g. "G-XXXXXXXXXX". Empty = no analytics loads. Never commit a made-up ID.
 DOMAIN = "https://www.signaturelake-reserve.com"
 BASE = "/" if LIVE else "/signature-lake-reserve/"
-PHONE, TEL = "(202) 276-7014", "+12022767014"
+PHONE, TEL = "(816) 304-1071", "+18163041071"
 EMAIL = "schermatt@gmail.com"
 BOOK = {
     "sunrise": "https://signaturelakereserve.guestybookings.com/en/properties/6ae16d256dc53d005a17af46",
@@ -475,7 +475,7 @@ def feat(name, value=True):
 BUSINESS = {"@type": "LodgingBusiness", "@id": f"{DOMAIN}/#business", "name": "Signature Lake Reserve", "url": f"{DOMAIN}/",
             "description": "Two lakefront vacation homes, Sunrise and Sunset, on a private stocked 12-acre lake in Grain Valley, Missouri, 16 miles from Arrowhead and Kauffman stadiums.",
             "image": [f"{DOMAIN}/p/og-home.jpg", f"{DOMAIN}/p/sr-aerial-pool.jpg", f"{DOMAIN}/p/ss-deck-lounge.jpg"],
-            "telephone": "+1-202-276-7014", "email": EMAIL, "address": ADDRESS, "geo": GEO, "checkoutTime": "11:00",
+            "telephone": "+1-816-304-1071", "email": EMAIL, "address": ADDRESS, "geo": GEO, "checkoutTime": "11:00",
             "amenityFeature": [feat("Private stocked 12-acre lake"), feat("Hot tub at each home")],
             "containsPlace": [{"@id": f"{DOMAIN}/sunrise/#rental"}, {"@id": f"{DOMAIN}/sunset/#rental"}]}
 WEBSITE = {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "url": f"{DOMAIN}/", "name": "Signature Lake Reserve", "publisher": {"@id": f"{DOMAIN}/#business"}}
@@ -489,7 +489,7 @@ def rental(key, name, desc, checkin, beds, rooms, baths, guests, pets, feats):
     imgs = [(f if f.startswith("http") else f"{DOMAIN}/p/{f}.jpg") for f, _, tags in PHOTOS if key in tags.split() and "concept" not in tags]
     return {"@type": "VacationRental", "@id": f"{DOMAIN}/{key}/#rental", "additionalType": "House", "identifier": f"slr-{key}",
             "name": f"{name} at Signature Lake Reserve", "url": f"{DOMAIN}/{key}/", "description": desc, "image": imgs,
-            "address": addr(STREET[key]), "geo": GEO, "telephone": "+1-202-276-7014", "checkinTime": checkin, "checkoutTime": "11:00",
+            "address": addr(STREET[key]), "geo": GEO, "telephone": "+1-816-304-1071", "checkinTime": checkin, "checkoutTime": "11:00",
             "brand": {"@type": "Brand", "name": "Signature Lake Reserve"}, "knowsLanguage": "en-US",
             "containedInPlace": {"@id": f"{DOMAIN}/#business"},
             "containsPlace": {"@type": "Accommodation", "additionalType": "EntirePlace", "numberOfBedrooms": rooms, "numberOfBathroomsTotal": baths,
